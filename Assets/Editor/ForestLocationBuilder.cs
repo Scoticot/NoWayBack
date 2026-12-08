@@ -105,9 +105,9 @@ namespace NoWayBack.Editor
             EditorUtility.SetDirty(profile);
             vol.sharedProfile = profile;
 
-            // 4. Build Terrain (160x160m) with rolling forest hills + winding dirt trail!
+            // 4. Build Terrain (160x160m) with gentle hills far from trail + wide smooth shoulders along trail
             float size = 160f;
-            float maxHeight = 14f;
+            float maxHeight = 10f;
             Terrain terrain = CreateForestTerrain(size, maxHeight, texFloor, texTrail);
 
             // 5. Load all 25 tree FBX assets and scatter them naturally across the Terrain
@@ -408,24 +408,25 @@ namespace NoWayBack.Editor
                 {
                     float wx = (x / (float)(hmRes - 1) - 0.5f) * size;
 
-                    // Organic rolling hills around the trail
-                    float h = Mathf.PerlinNoise((wx + 120f) * 0.022f, (wz + 120f) * 0.022f) * 0.42f
-                            + Mathf.PerlinNoise((wx + 310f) * 0.065f, (wz + 310f) * 0.065f) * 0.12f;
+                    // Gentle rolling hills away from trail (reduced bumpy high-frequency noise)
+                    float h = Mathf.PerlinNoise((wx + 120f) * 0.018f, (wz + 120f) * 0.018f) * 0.34f
+                            + Mathf.PerlinNoise((wx + 310f) * 0.045f, (wz + 310f) * 0.045f) * 0.04f;
 
-                    // Rise gently toward outer forest boundaries (natural valley feel)
-                    float edge = Mathf.Clamp01((Mathf.Max(Mathf.Abs(wx), Mathf.Abs(wz)) - 42f) / 36f);
-                    h += edge * edge * 0.38f;
+                    // Rise gently toward outer forest boundaries
+                    float edge = Mathf.Clamp01((Mathf.Max(Mathf.Abs(wx), Mathf.Abs(wz)) - 46f) / 34f);
+                    h += edge * edge * 0.34f;
 
-                    // Subtle dip for north ravine area (z > 42)
+                    // Subtle dip for north ravine area (z > 44)
                     float ravineDist = Vector2.Distance(new Vector2(wx, wz), new Vector2(MainTrailCenterX(50f), 50f));
                     if (ravineDist < 16f)
-                        h -= (1f - ravineDist / 16f) * 0.14f;
+                        h -= (1f - ravineDist / 16f) * 0.10f;
 
-                    // Smoothly flatten & gently recess the dirt trail so walking feels great
+                    // Wide, smooth flat shoulder around trails (6m flat + 16m gentle SmoothStep blend into hills)
                     float dTrail = DistanceToWindingTrail(wx, wz);
-                    float trailBlend = Mathf.Clamp01((dTrail - 1.6f) / 5.5f);
-                    float smoothTrailH = 0.26f + Mathf.PerlinNoise(wx * 0.01f + 10f, wz * 0.01f + 10f) * 0.06f;
-                    h = Mathf.Lerp(smoothTrailH, h, trailBlend * trailBlend);
+                    float t = Mathf.Clamp01((dTrail - 6.0f) / 16.0f);
+                    float smoothBlend = t * t * (3f - 2f * t);
+                    float smoothTrailH = 0.22f + Mathf.PerlinNoise(wx * 0.006f + 10f, wz * 0.006f + 10f) * 0.03f;
+                    h = Mathf.Lerp(smoothTrailH, h, smoothBlend);
 
                     heights[y, x] = Mathf.Clamp01(h);
                 }
