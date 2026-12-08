@@ -63,8 +63,12 @@ namespace NoWayBack
 
             GenerateFallbacks();
 
-            _ambientSource.clip = ambientForestClip != null ? ambientForestClip : _procAmbient;
-            _ambientSource.Play();
+            // Play ambient only when a real audio clip is assigned (avoid synthetic wind creaking)
+            if (ambientForestClip != null)
+            {
+                _ambientSource.clip = ambientForestClip;
+                _ambientSource.Play();
+            }
         }
 
         private void Update()
@@ -120,8 +124,9 @@ namespace NoWayBack
 
         public void PlayAmbulanceSiren(float volume = 0.5f)
         {
+            if (ambulanceSirenClip == null) return; // Wait for real siren .wav/.ogg to avoid synthetic squeal
             _sfxSource.pitch = 1f;
-            _sfxSource.PlayOneShot(ambulanceSirenClip != null ? ambulanceSirenClip : _procSiren, volume);
+            _sfxSource.PlayOneShot(ambulanceSirenClip, volume);
         }
 
         public void PlayClueMarkerPing(float volume = 0.35f)
@@ -132,8 +137,9 @@ namespace NoWayBack
 
         public void PlayTypeBlip(bool isForester)
         {
-            _sfxSource.pitch = isForester ? Random.Range(0.75f, 0.88f) : Random.Range(1.05f, 1.2f);
-            _sfxSource.PlayOneShot(isForester ? _procTypeForester : _procTypeDaniel, 0.25f);
+            // Clean crisp typewriter click (no low hum/mumble)
+            _sfxSource.pitch = isForester ? Random.Range(0.88f, 0.96f) : Random.Range(1.02f, 1.12f);
+            _sfxSource.PlayOneShot(_procTypeDaniel, 0.22f);
         }
 
         public void PlayHeartMonitor()
@@ -153,8 +159,8 @@ namespace NoWayBack
             _procSlam = CreateNoiseClip("ProcSlam", 0.38f, 80f, 1f);
             _procSiren = CreateSirenClip("ProcSiren", 2.6f);
             _procCluePing = CreateToneClip("ProcCluePing", 0.45f, 740f, 520f, false);
-            _procTypeDaniel = CreateToneClip("ProcTypeDaniel", 0.032f, 260f, 210f, true);
-            _procTypeForester = CreateToneClip("ProcTypeForester", 0.04f, 155f, 125f, true);
+            _procTypeDaniel = CreateNoiseClip("ProcTypeClick", 0.014f, 3800f, 0.55f);
+            _procTypeForester = _procTypeDaniel;
             _procAmbient = CreateWindLoopClip("ProcWind", 4.0f);
             _procHeartBeep = CreateToneClip("ProcHeartBeep", 0.14f, 1050f, 1050f, false);
         }
