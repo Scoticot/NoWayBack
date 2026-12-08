@@ -16,6 +16,7 @@ namespace NoWayBack
         [SerializeField] private AudioClip flashlightClickClip;
         [SerializeField] private AudioClip cameraShutterClip;
         [SerializeField] private AudioClip notebookWriteClip;
+        [SerializeField] private AudioClip notebookOpenClip;
         [SerializeField] private AudioClip pageFlipClip;
         [SerializeField] private AudioClip doorCreakClip;
         [SerializeField] private AudioClip doorSlamClip;
@@ -102,6 +103,14 @@ namespace NoWayBack
         {
             _sfxSource.pitch = 1f;
             _sfxSource.PlayOneShot(notebookWriteClip != null ? notebookWriteClip : _procWrite, 0.7f);
+        }
+
+        public void SetNotebookOpenClip(AudioClip clip) => notebookOpenClip = clip;
+
+        public void PlayNotebookOpen()
+        {
+            _sfxSource.pitch = Random.Range(0.96f, 1.04f);
+            _sfxSource.PlayOneShot(notebookOpenClip != null ? notebookOpenClip : (pageFlipClip != null ? pageFlipClip : _procPage), 0.85f);
         }
 
         public void PlayPageFlip()

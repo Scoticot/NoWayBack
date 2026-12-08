@@ -137,7 +137,7 @@ namespace NoWayBack
 
             if (_isOpen)
             {
-                ProceduralAudioManager.Instance?.PlayPageFlip();
+                ProceduralAudioManager.Instance?.PlayNotebookOpen();
                 RefreshView();
             }
         }

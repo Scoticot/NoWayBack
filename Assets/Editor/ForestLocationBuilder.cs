@@ -189,7 +189,9 @@ namespace NoWayBack.Editor
 
             // 7. Full Player + Managers + UI (Walk, Sprint, Crouch, Flashlight, PhotoCamera, Notebook+Map, Subtitles)
             GameObject managers = new GameObject("_Managers");
-            managers.AddComponent<ProceduralAudioManager>();
+            var audioMgr = managers.AddComponent<ProceduralAudioManager>();
+            var nbOpenClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Notebook_Open.mp3");
+            if (nbOpenClip != null) audioMgr.SetNotebookOpenClip(nbOpenClip);
             NotebookUI notebookUI = managers.AddComponent<NotebookUI>();
             SubtitleUI subtitleUI = managers.AddComponent<SubtitleUI>();
             DialogueManager dialogueMgr = managers.AddComponent<DialogueManager>();

@@ -74,7 +74,9 @@ namespace NoWayBack.Editor
 
             // Managers
             GameObject managers = new GameObject("_Managers");
-            managers.AddComponent<ProceduralAudioManager>();
+            var audioMgr = managers.AddComponent<ProceduralAudioManager>();
+            var nbOpenClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Notebook_Open.mp3");
+            if (nbOpenClip != null) audioMgr.SetNotebookOpenClip(nbOpenClip);
             SanityDirector sanityDirector = managers.AddComponent<SanityDirector>();
             NotebookUI notebookUI = managers.AddComponent<NotebookUI>();
             DialogueManager dialogueMgr = managers.AddComponent<DialogueManager>();
