@@ -3,13 +3,13 @@ Shader "NoWayBack/CameraLCDScreen"
     Properties
     {
         _BaseMap ("Live RenderTexture", 2D) = "black" {}
-        _Tint ("Screen Tint", Color) = (0.86, 0.96, 0.90, 1)
-        _Brightness ("Night Gain / Brightness", Range(0.6, 2.2)) = 1.28
-        _Contrast ("Contrast", Range(0.8, 1.6)) = 1.15
-        _ScanlineIntensity ("Scanline Intensity", Range(0, 0.5)) = 0.18
-        _NoiseIntensity ("Sensor Noise", Range(0, 0.35)) = 0.09
-        _ChromaticOffset ("Chromatic Aberration", Range(0, 0.015)) = 0.0045
-        _VignetteStrength ("Lens Vignette", Range(0, 1.5)) = 0.65
+        _Tint ("Screen Tint", Color) = (0.92, 0.98, 0.94, 1)
+        _Brightness ("Night Gain / Brightness", Range(0.6, 2.5)) = 1.45
+        _Contrast ("Gamma Lift", Range(0.6, 1.4)) = 0.90
+        _ScanlineIntensity ("Scanline Intensity", Range(0, 0.5)) = 0.08
+        _NoiseIntensity ("Sensor Noise", Range(0, 0.15)) = 0.022
+        _ChromaticOffset ("Chromatic Aberration", Range(0, 0.015)) = 0.0028
+        _VignetteStrength ("Lens Vignette", Range(0, 1.5)) = 0.38
     }
     SubShader
     {
@@ -78,21 +78,20 @@ Shader "NoWayBack/CameraLCDScreen"
                 half b = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, curvedUV - caDir).b;
                 half3 col = half3(r, g, b);
 
-                // Night sensor gain + retro contrast + subtle cool-green LCD tint
-                col = ((col - 0.5) * _Contrast + 0.5) * _Brightness;
-                col = max(col, 0.0) * _Tint.rgb;
+                // Gentle night shadow lift (keeps dark forest clearly readable!) + subtle cool LCD tint
+                col = pow(max(col, 0.0001), _Contrast) * _Brightness * _Tint.rgb;
 
-                // Animated ISO sensor grain (noticeable in dark forest shadows!)
-                float2 grainGrid = floor(uv * float2(160.0, 120.0));
+                // Very subtle ISO sensor grain (never washes out dark areas)
+                float2 grainGrid = floor(uv * float2(240.0, 180.0));
                 float n = hash21(grainGrid + floor(_Time.y * 24.0) * 0.37) - 0.5;
-                col += n * _NoiseIntensity;
+                col += n * _NoiseIntensity * (0.25 + saturate(dot(col, half3(0.3, 0.6, 0.1))));
 
-                // Fine horizontal LCD scanlines
+                // Delicate horizontal LCD scanlines
                 float scan = sin(uv.y * 240.0 * 3.14159) * 0.5 + 0.5;
                 col *= 1.0 - (1.0 - scan) * _ScanlineIntensity;
 
-                // Optical lens vignette around borders
-                float vig = saturate(1.0 - dist2 * _VignetteStrength * 2.4);
+                // Soft optical lens vignette around corners
+                float vig = saturate(1.0 - dist2 * _VignetteStrength * 1.8);
                 col *= vig;
 
                 // --- CAMERA VIEWFINDER OVERLAY (Drawn crisply on the LCD glass) ---
