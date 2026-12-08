@@ -20,6 +20,14 @@ namespace NoWayBack
         [SerializeField] private float cameraFov = 46f;
         [SerializeField] private float normalFov = 62f;
 
+        [Header("3D Held Camera Model")]
+        [SerializeField] private Transform heldCameraModel;
+        [SerializeField] private Vector3 hipLocalPos = new Vector3(0.20f, -0.17f, 0.34f);
+        [SerializeField] private Vector3 hipLocalEuler = new Vector3(6f, -14f, 4f);
+        [SerializeField] private Vector3 eyeLocalPos = new Vector3(0.045f, -0.028f, 0.12f);
+        [SerializeField] private Vector3 eyeLocalEuler = Vector3.zero;
+        [SerializeField] private Light cameraFlashLight;
+
         [Header("UI References")]
         [SerializeField] private GameObject viewfinderRoot;
         [SerializeField] private Image flashOverlay;
@@ -32,6 +40,19 @@ namespace NoWayBack
         private PlayerController _player;
         private readonly List<PhotoClueTarget> _allClues = new List<PhotoClueTarget>();
         private bool _isCapturing;
+        private float _raiseLerp;
+
+        public void SetHeldCameraModel(Transform model, Light flashLight = null)
+        {
+            heldCameraModel = model;
+            cameraFlashLight = flashLight;
+            if (heldCameraModel != null)
+            {
+                heldCameraModel.localPosition = hipLocalPos;
+                heldCameraModel.localRotation = Quaternion.Euler(hipLocalEuler);
+            }
+            if (cameraFlashLight != null) cameraFlashLight.enabled = false;
+        }
 
         private void Awake()
         {
@@ -77,12 +98,31 @@ namespace NoWayBack
                 SetCameraRaised(!IsCameraRaised);
             }
 
-            // Smooth FOV zoom
+            // Smooth FOV zoom + 3D Leica camera raise-to-eye animation
             float targetFov = IsCameraRaised ? cameraFov : normalFov;
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
 
+            _raiseLerp = Mathf.MoveTowards(_raiseLerp, IsCameraRaised ? 1f : 0f, Time.deltaTime * 6.5f);
+            if (heldCameraModel != null)
+            {
+                float s = _raiseLerp * _raiseLerp * (3f - 2f * _raiseLerp);
+                float sway = Mathf.Sin(Time.time * 2.2f) * 0.003f * (1f - s);
+                heldCameraModel.localPosition = Vector3.Lerp(hipLocalPos + new Vector3(0f, sway, 0f), eyeLocalPos, s);
+                heldCameraModel.localRotation = Quaternion.Slerp(Quaternion.Euler(hipLocalEuler), Quaternion.Euler(eyeLocalEuler), s);
+                // Hide 3D body once pressed right up to eye so player sees cleanly through optical viewfinder
+                bool show3D = _raiseLerp < 0.88f;
+                if (heldCameraModel.gameObject.activeSelf != show3D)
+                    heldCameraModel.gameObject.SetActive(show3D);
+            }
+            if (viewfinderRoot != null)
+            {
+                bool showVf = IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing;
+                if (viewfinderRoot.activeSelf != showVf)
+                    viewfinderRoot.SetActive(showVf);
+            }
+
             // Left Click takes photo while raised
-            if (IsCameraRaised && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
+            if (IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
             {
                 TryTakePhoto();
             }
@@ -91,8 +131,8 @@ namespace NoWayBack
         private void SetCameraRaised(bool raised)
         {
             IsCameraRaised = raised;
-            if (viewfinderRoot != null)
-                viewfinderRoot.SetActive(raised);
+            if (!raised && viewfinderRoot != null)
+                viewfinderRoot.SetActive(false);
 
             // Toggle spirits that are ONLY visible through camera lens
             foreach (var clue in _allClues)
@@ -140,7 +180,8 @@ namespace NoWayBack
             RenderTexture.active = null;
             Destroy(rt);
 
-            // White camera flash
+            // Real 3D camera flash illuminating the dark forest + white screen flash
+            if (cameraFlashLight != null) cameraFlashLight.enabled = true;
             if (flashOverlay != null)
             {
                 flashOverlay.color = new Color(1f, 1f, 1f, 0.9f);
@@ -149,10 +190,12 @@ namespace NoWayBack
                 {
                     t += Time.deltaTime;
                     flashOverlay.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.9f, 0f, t / 0.25f));
+                    if (cameraFlashLight != null && t > 0.12f) cameraFlashLight.enabled = false;
                     yield return null;
                 }
                 flashOverlay.color = new Color(1f, 1f, 1f, 0f);
             }
+            if (cameraFlashLight != null) cameraFlashLight.enabled = false;
 
             // Optional 0.35s glitch vision (brief inexplicable flash — no direct spoilers!)
             if (clue.ShowAccidentGlitch && glitchOverlayRoot != null)
