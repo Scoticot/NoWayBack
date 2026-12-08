@@ -13999,7 +13999,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1471681069750365213, guid: 86538400fa2e63f4ca3f02b61ff28f70, type: 3}
       propertyPath: subtitleAfterPhoto
-      value: "\u0414\u044D\u043D\u0438\u0435\u043B: \xAB\u0427\u0451\u0440\u0442... \u0427\u0442\u043E \u044D\u0442\u043E \u0441\u0435\u0439\u0447\u0430\u0441 \u0431\u044B\u043B\u043E? \u0422\u0430\u043C \u0436\u0435 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435 \u0431\u044B\u043B\u043E...\xBB"
+      value: "\u0414\u044D\u043D\u0438\u0435\u043B: \xAB\u0427\u0451\u0440\u0442! \u0427\u0442\u043E... \u0447\u0442\u043E \u044D\u0442\u043E \u0431\u044B\u043B\u043E?! \u0422\u0430\u043C \u0436\u0435 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435 \u0431\u044B\u043B\u043E!\xBB"
       objectReference: {fileID: 0}
     - target: {fileID: 1471681069750365213, guid: 86538400fa2e63f4ca3f02b61ff28f70, type: 3}
       propertyPath: voiceLineAfterPhoto
