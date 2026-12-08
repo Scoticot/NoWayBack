@@ -185,13 +185,6 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(cluePingClip != null ? cluePingClip : _procCluePing, volume);
         }
 
-        public void PlayVoiceLine(AudioClip clip, float volume = 1.0f)
-        {
-            if (clip == null) return;
-            _sfxSource.pitch = 1f;
-            _sfxSource.PlayOneShot(clip, volume);
-        }
-
         public void PlayTypeBlip(bool isForester)
         {
             // Clean crisp typewriter click (no low hum/mumble)

@@ -15,7 +15,6 @@ namespace NoWayBack
         [SerializeField] private string unlockNoteTitle = "";
         [TextArea] [SerializeField] private string unlockNoteBody = "";
         [SerializeField] private string subtitleAfterPhoto = "";
-        [SerializeField] private AudioClip voiceLineAfterPhoto;
 
         [Header("Special Horror Hooks")]
         [SerializeField] private bool showAccidentGlitch;
@@ -117,14 +116,8 @@ namespace NoWayBack
             else
             {
                 SanityDirector.Instance?.SetTargetMadness(madnessReward);
-                bool hasVoice = voiceLineAfterPhoto != null;
-                if (hasVoice)
-                    ProceduralAudioManager.Instance?.PlayVoiceLine(voiceLineAfterPhoto, 1.0f);
                 if (!string.IsNullOrEmpty(subtitleAfterPhoto))
-                {
-                    float dur = hasVoice ? Mathf.Max(3.5f, voiceLineAfterPhoto.length + 0.6f) : 4.5f;
-                    SubtitleUI.Instance?.Show(subtitleAfterPhoto, dur, !hasVoice);
-                }
+                    SubtitleUI.Instance?.Show(subtitleAfterPhoto, 4.5f);
             }
         }
     }
