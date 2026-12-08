@@ -132,6 +132,8 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(flashlightClickClip != null ? flashlightClickClip : _procClick, 0.6f);
         }
 
+        public void SetCameraShutterClip(AudioClip clip) => cameraShutterClip = clip;
+
         public void PlayCameraShutter()
         {
             _sfxSource.pitch = 1f;
