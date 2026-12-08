@@ -22,15 +22,25 @@ namespace NoWayBack
             if (subtitleText != null) subtitleText.text = "";
         }
 
-        public void Show(string message, float duration = 4f)
+        public void Show(string message, float duration = 4f, bool playTypingClicks = true)
         {
             if (subtitleText == null) return;
             if (_routine != null) StopCoroutine(_routine);
-            _routine = StartCoroutine(ShowRoutine(message, duration));
+            _routine = StartCoroutine(ShowRoutine(message, duration, playTypingClicks));
         }
 
-        private IEnumerator ShowRoutine(string message, float duration)
+        private IEnumerator ShowRoutine(string message, float duration, bool playTypingClicks)
         {
+            if (!playTypingClicks)
+            {
+                // When real voice acting plays, show clean subtitle immediately without click noise
+                subtitleText.text = message;
+                yield return new WaitForSeconds(duration);
+                subtitleText.text = "";
+                _routine = null;
+                yield break;
+            }
+
             subtitleText.text = "";
             for (int i = 0; i < message.Length; i++)
             {
