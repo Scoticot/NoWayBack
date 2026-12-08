@@ -25,12 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CoreAlpha: 0.08
+    - _CoreAlpha: 0.48
     - _FlickerSpeed: 3.5
-    - _RimIntensity: 1.65
-    - _RimPower: 2.1
+    - _GlitchStrength: 0.028
+    - _RimIntensity: 2.1
+    - _RimPower: 2.6
     m_Colors:
-    - _CoreColor: {r: 0.04, g: 0.059999965, b: 0.089999996, a: 1}
-    - _RimColor: {r: 0.78, g: 0.88, b: 1, a: 1}
+    - _CoreColor: {r: 0.015, g: 0.02, b: 0.035, a: 1}
+    - _RimColor: {r: 0.76, g: 0.88, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
