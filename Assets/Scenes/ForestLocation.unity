@@ -1923,7 +1923,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.ProceduralAudioManager
   ambientForestClip: {fileID: 0}
-  footstepClip: {fileID: 0}
+  footstepClip: {fileID: 8300000, guid: 24a07771a513fe943b88e64d9ebaa1b2, type: 3}
   flashlightClickClip: {fileID: 0}
   cameraShutterClip: {fileID: 0}
   notebookWriteClip: {fileID: 0}

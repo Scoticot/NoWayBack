@@ -192,6 +192,8 @@ namespace NoWayBack.Editor
             var audioMgr = managers.AddComponent<ProceduralAudioManager>();
             var nbOpenClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Notebook_Open.mp3");
             if (nbOpenClip != null) audioMgr.SetNotebookOpenClip(nbOpenClip);
+            var stepClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Footsteps_Trail.mp3");
+            if (stepClip != null) audioMgr.SetFootstepClip(stepClip);
             NotebookUI notebookUI = managers.AddComponent<NotebookUI>();
             SubtitleUI subtitleUI = managers.AddComponent<SubtitleUI>();
             DialogueManager dialogueMgr = managers.AddComponent<DialogueManager>();

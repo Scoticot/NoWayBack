@@ -59,7 +59,10 @@ namespace NoWayBack
         private void Update()
         {
             if (ControlsLocked)
+            {
+                ProceduralAudioManager.Instance?.SetFootstepMoving(false, false, false);
                 return;
+            }
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -110,6 +113,7 @@ namespace NoWayBack
 
                 bool isMoving = move.sqrMagnitude > 0.05f && _cc.isGrounded;
                 _bobBlend = Mathf.MoveTowards(_bobBlend, isMoving ? 1f : 0f, Time.deltaTime * 6f);
+                ProceduralAudioManager.Instance?.SetFootstepMoving(isMoving, sprinting, _isCrouching);
 
                 if (isMoving)
                 {

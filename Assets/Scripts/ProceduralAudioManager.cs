@@ -26,6 +26,7 @@ namespace NoWayBack
 
         private AudioSource _sfxSource;
         private AudioSource _ambientSource;
+        private AudioSource _footstepLoopSource;
         private AudioLowPassFilter _ambientLowPass;
 
         private AudioClip _procFootstep;
@@ -59,6 +60,12 @@ namespace NoWayBack
             _ambientSource.spatialBlend = 0f;
             _ambientSource.volume = 0.28f;
 
+            _footstepLoopSource = gameObject.AddComponent<AudioSource>();
+            _footstepLoopSource.loop = true;
+            _footstepLoopSource.spatialBlend = 0f;
+            _footstepLoopSource.volume = 0.65f;
+            _footstepLoopSource.playOnAwake = false;
+
             _ambientLowPass = gameObject.AddComponent<AudioLowPassFilter>();
             _ambientLowPass.cutoffFrequency = 4500f;
 
@@ -81,10 +88,42 @@ namespace NoWayBack
             _ambientSource.volume = Mathf.Lerp(0.25f, 0.48f, madness);
         }
 
+        public void SetFootstepClip(AudioClip clip) => footstepClip = clip;
+
+        /// <summary>
+        /// Drives continuous walking loop seamlessly when moving on the trail (scales pitch for crouch/walk/sprint).
+        /// </summary>
+        public void SetFootstepMoving(bool isMoving, bool isSprinting, bool isCrouching)
+        {
+            if (_footstepLoopSource == null) return;
+
+            if (footstepClip == null)
+            {
+                if (_footstepLoopSource.isPlaying) _footstepLoopSource.Stop();
+                return;
+            }
+
+            if (_footstepLoopSource.clip != footstepClip)
+                _footstepLoopSource.clip = footstepClip;
+
+            if (isMoving)
+            {
+                _footstepLoopSource.pitch = isSprinting ? 1.32f : (isCrouching ? 0.78f : 1.0f);
+                _footstepLoopSource.volume = isCrouching ? 0.35f : (isSprinting ? 0.8f : 0.62f);
+                if (!_footstepLoopSource.isPlaying)
+                    _footstepLoopSource.Play();
+            }
+            else if (_footstepLoopSource.isPlaying)
+            {
+                _footstepLoopSource.Pause();
+            }
+        }
+
         public void PlayFootstep()
         {
+            if (footstepClip != null) return; // Handled smoothly by SetFootstepMoving loop
             _sfxSource.pitch = Random.Range(0.85f, 1.15f);
-            _sfxSource.PlayOneShot(footstepClip != null ? footstepClip : _procFootstep, 0.35f);
+            _sfxSource.PlayOneShot(_procFootstep, 0.35f);
         }
 
         public void PlayFlashlightClick()
