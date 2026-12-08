@@ -4,8 +4,12 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+using TMPro;
 using NoWayBack;
 
 namespace NoWayBack.Editor
@@ -164,23 +168,38 @@ namespace NoWayBack.Editor
             // 6. Generate Lush Tall Grass Mesh along trail edges & forest floor (Fears to Fathom look!)
             BuildGrassFieldMesh(terrain, matGrass, rng);
 
-            // 7. Audio & Player spawned at trail start looking North down the misty forest path
+            // 7. Full Player + Managers + UI (Walk, Sprint, Crouch, Flashlight, PhotoCamera, Notebook+Map, Subtitles)
             GameObject managers = new GameObject("_Managers");
             managers.AddComponent<ProceduralAudioManager>();
+            NotebookUI notebookUI = managers.AddComponent<NotebookUI>();
+            SubtitleUI subtitleUI = managers.AddComponent<SubtitleUI>();
+            DialogueManager dialogueMgr = managers.AddComponent<DialogueManager>();
 
-            float startY = terrain.SampleHeight(new Vector3(0f, 0f, -52f)) + terrain.transform.position.y + 0.1f;
+            float startZ = -52f;
+            float startX = MainTrailCenterX(startZ);
+            float nextX = MainTrailCenterX(startZ + 6f);
+            float startY = terrain.SampleHeight(new Vector3(startX, 0f, startZ)) + terrain.transform.position.y + 0.15f;
+
             GameObject playerObj = new GameObject("Player");
             playerObj.tag = "Player";
-            playerObj.transform.position = new Vector3(0f, startY, -52f);
+            playerObj.transform.position = new Vector3(startX, startY, startZ);
+            Vector3 lookDir = new Vector3(nextX - startX, 0f, 6f).normalized;
+            playerObj.transform.rotation = Quaternion.LookRotation(lookDir, Vector3.up);
+
             var cc = playerObj.AddComponent<CharacterController>();
             cc.height = 1.8f;
             cc.radius = 0.35f;
             cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.slopeLimit = 50f;
+            cc.stepOffset = 0.4f;
+
             playerObj.AddComponent<PlayerController>();
+            var interactSys = playerObj.AddComponent<InteractionSystem>();
+            var photoCam = playerObj.AddComponent<PhotoCameraController>();
 
             GameObject camObj = new GameObject("Main Camera");
             camObj.tag = "MainCamera";
-            camObj.transform.SetParent(playerObj.transform);
+            camObj.transform.SetParent(playerObj.transform, false);
             camObj.transform.localPosition = new Vector3(0f, 1.62f, 0f);
             Camera cam = camObj.AddComponent<Camera>();
             cam.fieldOfView = 62f;
@@ -193,7 +212,7 @@ namespace NoWayBack.Editor
             urpCam.renderPostProcessing = true;
 
             GameObject flashObj = new GameObject("Flashlight");
-            flashObj.transform.SetParent(camObj.transform);
+            flashObj.transform.SetParent(camObj.transform, false);
             flashObj.transform.localPosition = new Vector3(0.22f, -0.18f, 0.2f);
             Light spot = flashObj.AddComponent<Light>();
             spot.type = LightType.Spot;
@@ -203,9 +222,126 @@ namespace NoWayBack.Editor
             spot.shadows = LightShadows.Soft;
             flashObj.AddComponent<FlashlightController>();
 
+            // EventSystem (New Input System) + Full HUD/Notebook/Camera UI
+            GameObject esObj = new GameObject("EventSystem");
+            esObj.AddComponent<EventSystem>();
+            esObj.AddComponent<InputSystemUIInputModule>();
+            BuildLocationUI(interactSys, subtitleUI, photoCam, notebookUI, dialogueMgr);
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[NoWayBack] ForestLocation built! Placed {placed} trees + winding trail + tall grass at {ScenePath}");
+            Debug.Log($"[NoWayBack] ForestLocation built! Placed {placed} trees + full Player on trail + tall grass at {ScenePath}");
+        }
+
+        private static void BuildLocationUI(
+            InteractionSystem interactSys,
+            SubtitleUI subtitleUI,
+            PhotoCameraController photoCam,
+            NotebookUI notebookUI,
+            DialogueManager dialogueMgr)
+        {
+            GameObject canvasObj = new GameObject("GameUI_Canvas");
+            Canvas canvas = canvasObj.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObj.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280, 720);
+            canvasObj.AddComponent<GraphicRaycaster>();
+
+            CreateUIPanel(canvasObj.transform, "Crosshair", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6, 6), new Color(1, 1, 1, 0.7f));
+            var hint = CreateUIText(canvasObj.transform, "ControlsHint",
+                "WASD: Ходьба | Shift: Спринт | Ctrl: Присед | F: Фонарик | ПКМ/Q: Камера | ЛКМ: Фото | TAB: Блокнот | M: Карта | E: Взаимод.",
+                new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -24), new Vector2(-32, 32), 14, TextAlignmentOptions.Left);
+            hint.color = new Color(0.85f, 0.85f, 0.85f, 0.7f);
+
+            var promptTmp = CreateUIText(canvasObj.transform, "InteractPrompt", "",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -45), new Vector2(460, 36), 20, TextAlignmentOptions.Center);
+            interactSys.SetPromptText(promptTmp);
+
+            var subTmp = CreateUIText(canvasObj.transform, "Subtitles", "",
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 68), new Vector2(920, 70), 22, TextAlignmentOptions.Center);
+            subtitleUI.SetTextComponent(subTmp);
+
+            // Camera Viewfinder & Flash
+            GameObject vf = CreateUIPanel(canvasObj.transform, "CameraViewfinder", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0.04f, 0f, 0.12f));
+            CreateUIPanel(vf.transform, "TopBar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -24), new Vector2(0, 48), new Color(0, 0, 0, 0.75f));
+            CreateUIPanel(vf.transform, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 24), new Vector2(0, 48), new Color(0, 0, 0, 0.75f));
+            CreateUIText(vf.transform, "RecLabel", "● REC   [ЛКМ — СДЕЛАТЬ СНИМОК]   [ПКМ/Q — УБРАТЬ]",
+                new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(700, 32), 18, TextAlignmentOptions.Center).color = new Color(0.95f, 0.25f, 0.25f);
+
+            GameObject flashObj = CreateUIPanel(canvasObj.transform, "CameraFlash", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0));
+            Image flashImg = flashObj.GetComponent<Image>();
+            flashImg.raycastTarget = false;
+
+            GameObject glitchObj = CreateUIPanel(canvasObj.transform, "AccidentGlitchOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.35f, 0.02f, 0.02f, 0.92f));
+            var glitchTmp = CreateUIText(glitchObj.transform, "GlitchLabel", "", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 120), 34, TextAlignmentOptions.Center);
+            photoCam.SetUI(vf, flashImg, glitchObj, glitchTmp);
+
+            // Notebook + Map
+            GameObject nbRoot = CreateUIPanel(canvasObj.transform, "NotebookPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 520), new Color(0.14f, 0.13f, 0.11f, 0.96f));
+            Button tabNotes = CreateUIButton(nbRoot.transform, "Tab_Notes", "ЗАПИСИ", new Vector2(0, 1), new Vector2(0, 1), new Vector2(110, -28), new Vector2(180, 38), new Color(0.24f, 0.22f, 0.18f));
+            Button tabPhotos = CreateUIButton(nbRoot.transform, "Tab_Photos", "ФОТОУЛИКИ", new Vector2(0, 1), new Vector2(0, 1), new Vector2(305, -28), new Vector2(180, 38), new Color(0.24f, 0.22f, 0.18f));
+            Button tabMap = CreateUIButton(nbRoot.transform, "Tab_Map", "КАРТА", new Vector2(0, 1), new Vector2(0, 1), new Vector2(500, -28), new Vector2(180, 38), new Color(0.24f, 0.22f, 0.18f));
+            var nbHeader = CreateUIText(nbRoot.transform, "NbHeader", "БЛОКНОТ", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -78), new Vector2(700, 36), 24, TextAlignmentOptions.Left);
+            var nbBody = CreateUIText(nbRoot.transform, "NbBody", "", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(700, 220), 19, TextAlignmentOptions.TopLeft);
+            var nbPageNum = CreateUIText(nbRoot.transform, "NbPageNum", "", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(200, 30), 16, TextAlignmentOptions.Center);
+
+            GameObject photoHolder = new GameObject("PhotoDisplay");
+            photoHolder.transform.SetParent(nbRoot.transform, false);
+            var photoRt = photoHolder.AddComponent<RectTransform>();
+            photoRt.anchorMin = photoRt.anchorMax = new Vector2(0.5f, 0.5f);
+            photoRt.anchoredPosition = new Vector2(0, -105);
+            photoRt.sizeDelta = new Vector2(340, 190);
+            RawImage photoRaw = photoHolder.AddComponent<RawImage>();
+            GameObject tornObj = CreateUIPanel(photoHolder.transform, "TornOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.92f, 0.9f, 0.85f, 0.35f));
+
+            GameObject mapRoot = CreateUIPanel(nbRoot.transform, "KholatPaperMap", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -68), new Vector2(640, 260), new Color(0.76f, 0.70f, 0.56f, 1f));
+            var mapText = CreateUIText(mapRoot.transform, "MapDiagram",
+                "                (O) ОВРАГ  [Север — конец тропы]\n                      |\n                      |----->  (O) ДОМ ЛЕСНИЧЕГО [Восток]\n                      |\n   (O) ВЫШКА ----+\n                      |\n                [x] ОПУШКА / ДЕРЕВНЯ (Старт)",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 230), 19, TextAlignmentOptions.Left);
+            mapText.color = new Color(0.14f, 0.1f, 0.08f);
+
+            Button prevBtn = CreateUIButton(nbRoot.transform, "PrevPageBtn", "<", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, 0), new Vector2(36, 70), new Color(0.28f, 0.25f, 0.2f));
+            Button nextBtn = CreateUIButton(nbRoot.transform, "NextPageBtn", ">", new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-26, 0), new Vector2(36, 70), new Color(0.28f, 0.25f, 0.2f));
+
+            notebookUI.BindUI(nbRoot, nbHeader, nbBody, nbPageNum, photoRaw, tornObj, mapRoot, tabNotes, tabPhotos, tabMap, prevBtn, nextBtn);
+            notebookUI.GiveMap(); // Map available immediately for exploring the forest location
+
+            GameObject dlgRoot = CreateUIPanel(canvasObj.transform, "DialoguePanel", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 140), new Vector2(880, 230), new Color(0.06f, 0.06f, 0.08f, 0.94f));
+            var dlgSpeaker = CreateUIText(dlgRoot.transform, "Speaker", "", new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -26), new Vector2(-48, 30), 20, TextAlignmentOptions.Left);
+            var dlgLine = CreateUIText(dlgRoot.transform, "Line", "", new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -84), new Vector2(-48, 90), 19, TextAlignmentOptions.TopLeft);
+            Button c1 = CreateUIButton(dlgRoot.transform, "Choice1", "", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(820, 36), new Color(0.16f, 0.16f, 0.2f));
+            Button c2 = CreateUIButton(dlgRoot.transform, "Choice2", "", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(820, 36), new Color(0.16f, 0.16f, 0.2f));
+            dialogueMgr.BindUI(dlgRoot, dlgSpeaker, dlgLine, c1, c1.GetComponentInChildren<TextMeshProUGUI>(), c2, c2.GetComponentInChildren<TextMeshProUGUI>());
+        }
+
+        private static GameObject CreateUIPanel(Transform parent, string name, Vector2 aMin, Vector2 aMax, Vector2 pos, Vector2 size, Color col)
+        {
+            GameObject obj = new GameObject(name);
+            obj.transform.SetParent(parent, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.anchoredPosition = pos; rt.sizeDelta = size;
+            obj.AddComponent<Image>().color = col;
+            return obj;
+        }
+
+        private static TextMeshProUGUI CreateUIText(Transform parent, string name, string text, Vector2 aMin, Vector2 aMax, Vector2 pos, Vector2 size, float fontSize, TextAlignmentOptions align)
+        {
+            GameObject obj = new GameObject(name);
+            obj.transform.SetParent(parent, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.anchoredPosition = pos; rt.sizeDelta = size;
+            var tmp = obj.AddComponent<TextMeshProUGUI>();
+            tmp.text = text; tmp.fontSize = fontSize; tmp.alignment = align; tmp.color = Color.white;
+            return tmp;
+        }
+
+        private static Button CreateUIButton(Transform parent, string name, string label, Vector2 aMin, Vector2 aMax, Vector2 pos, Vector2 size, Color bg)
+        {
+            GameObject obj = CreateUIPanel(parent, name, aMin, aMax, pos, size, bg);
+            Button btn = obj.AddComponent<Button>();
+            CreateUIText(obj.transform, "Label", label, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 17, TextAlignmentOptions.Center);
+            return btn;
         }
 
         /// <summary>
