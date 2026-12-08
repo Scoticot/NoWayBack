@@ -20,12 +20,13 @@ namespace NoWayBack
         [SerializeField] private float cameraFov = 46f;
         [SerializeField] private float normalFov = 62f;
 
-        [Header("3D Held Camera Model")]
+        [Header("3D Held Camera Model & Live LCD Screen")]
         [SerializeField] private Transform heldCameraModel;
-        [SerializeField] private Vector3 hipLocalPos = new Vector3(0.20f, -0.17f, 0.34f);
-        [SerializeField] private Vector3 hipLocalEuler = new Vector3(6f, -14f, 4f);
-        [SerializeField] private Vector3 eyeLocalPos = new Vector3(0.045f, -0.028f, 0.12f);
-        [SerializeField] private Vector3 eyeLocalEuler = Vector3.zero;
+        [SerializeField] private Camera lensRenderCamera;
+        [SerializeField] private Vector3 hipLocalPos = new Vector3(0.18f, -0.15f, 0.34f);
+        [SerializeField] private Vector3 hipLocalEuler = new Vector3(5f, 168f, 0f);
+        [SerializeField] private Vector3 eyeLocalPos = new Vector3(0.0f, -0.008f, 0.20f);
+        [SerializeField] private Vector3 eyeLocalEuler = new Vector3(0f, 180f, 0f);
         [SerializeField] private Light cameraFlashLight;
 
         [Header("UI References")]
@@ -98,8 +99,8 @@ namespace NoWayBack
                 SetCameraRaised(!IsCameraRaised);
             }
 
-            // Smooth FOV zoom + 3D Leica camera raise-to-eye animation
-            float targetFov = IsCameraRaised ? cameraFov : normalFov;
+            // Smooth FOV zoom + 3D Leica camera raise-to-eye animation (keep 3D model visible so player looks into the live LCD!)
+            float targetFov = IsCameraRaised ? 54f : normalFov;
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
 
             _raiseLerp = Mathf.MoveTowards(_raiseLerp, IsCameraRaised ? 1f : 0f, Time.deltaTime * 6.5f);
@@ -109,20 +110,24 @@ namespace NoWayBack
                 float sway = Mathf.Sin(Time.time * 2.2f) * 0.003f * (1f - s);
                 heldCameraModel.localPosition = Vector3.Lerp(hipLocalPos + new Vector3(0f, sway, 0f), eyeLocalPos, s);
                 heldCameraModel.localRotation = Quaternion.Slerp(Quaternion.Euler(hipLocalEuler), Quaternion.Euler(eyeLocalEuler), s);
-                // Hide 3D body once pressed right up to eye so player sees cleanly through optical viewfinder
-                bool show3D = _raiseLerp < 0.88f;
-                if (heldCameraModel.gameObject.activeSelf != show3D)
-                    heldCameraModel.gameObject.SetActive(show3D);
+                if (!heldCameraModel.gameObject.activeSelf)
+                    heldCameraModel.gameObject.SetActive(true);
             }
+
+            // Keep live LCD render camera active (always rendering live preview on the back screen!)
+            if (lensRenderCamera != null && !lensRenderCamera.enabled)
+                lensRenderCamera.enabled = true;
+
+            // Only show fullscreen UI viewfinder if there is NO live LCD camera attached
             if (viewfinderRoot != null)
             {
-                bool showVf = IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing;
+                bool showVf = (lensRenderCamera == null) && IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing;
                 if (viewfinderRoot.activeSelf != showVf)
                     viewfinderRoot.SetActive(showVf);
             }
 
             // Left Click takes photo while raised
-            if (IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
+            if (IsCameraRaised && _raiseLerp >= 0.82f && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
             {
                 TryTakePhoto();
             }
@@ -168,15 +173,17 @@ namespace NoWayBack
             if (viewfinderRoot != null) viewfinderRoot.SetActive(false);
             yield return new WaitForEndOfFrame();
 
-            Texture2D snap = new Texture2D(320, 180, TextureFormat.RGB24, false);
-            RenderTexture rt = new RenderTexture(320, 180, 16);
-            RenderTexture prev = _cam.targetTexture;
-            _cam.targetTexture = rt;
-            _cam.Render();
+            // Capture actual frame from the lens render camera (or main camera fallback)
+            Camera captureCam = lensRenderCamera != null ? lensRenderCamera : _cam;
+            Texture2D snap = new Texture2D(320, 240, TextureFormat.RGB24, false);
+            RenderTexture rt = new RenderTexture(320, 240, 16);
+            RenderTexture prev = captureCam.targetTexture;
+            captureCam.targetTexture = rt;
+            captureCam.Render();
             RenderTexture.active = rt;
-            snap.ReadPixels(new Rect(0, 0, 320, 180), 0, 0);
+            snap.ReadPixels(new Rect(0, 0, 320, 240), 0, 0);
             snap.Apply();
-            _cam.targetTexture = prev;
+            captureCam.targetTexture = prev;
             RenderTexture.active = null;
             Destroy(rt);
 
