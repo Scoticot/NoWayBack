@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3186513984739223983
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1838919df40b4204aa234988e9da1095, type: 2}
+    - target: {fileID: 919132149155446097, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_Name
+      value: Spirit_Silhouette
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      propertyPath: m_Layer
+      value: 31
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5893110605781005157}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1471681069750365213}
+  m_SourcePrefab: {fileID: 100100000, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+--- !u!1 &2376119703387968766 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a44c6747a83bb5d40824631feb62b085, type: 3}
+  m_PrefabInstance: {fileID: 3186513984739223983}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &5893110605781005157
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2376119703387968766}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.35
+  m_Height: 1.35
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.68, z: 0}
+--- !u!114 &1471681069750365213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2376119703387968766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff69e6714bfc78340b9f059e567d1669, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.PhotoClueTarget
+  photoTitle: "\u0424\u041E\u0422\u041E \u2014 \u041F\u0420\u0418\u0417\u0420\u0410\u0427\u041D\u042B\u0419 \u0421\u0418\u041B\u0423\u042D\u0422"
+  photoComment: "\u0413\u043B\u0430\u0437\u0430\u043C\u0438 \u0442\u0430\u043C \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435 \u0431\u044B\u043B\u043E. \u041D\u043E \u043D\u0430 \u044D\u043A\u0440\u0430\u043D\u0435 \u043A\u0430\u043C\u0435\u0440\u044B \u0441\u0442\u043E\u044F\u043B \u0447\u0435\u0439-\u0442\u043E \u0441\u0438\u043B\u0443\u044D\u0442... \u041A\u0442\u043E \u044D\u0442\u043E \u0431\u044B\u043B?"
+  unlockNoteTitle: "\u0417\u0410\u041F\u0418\u0421\u042C \u2014 \u0421\u0418\u041B\u0423\u042D\u0422 \u041D\u0410 \u0422\u0420\u041E\u041F\u0415"
+  unlockNoteBody: "\u042F \u0448\u0451\u043B \u043F\u043E \u0442\u0440\u043E\u043F\u0435 \u0438 \u0443\u0441\u043B\u044B\u0448\u0430\u043B \u0441\u0442\u0440\u0430\u043D\u043D\u044B\u0439 \u0437\u0432\u043E\u043D. \u041F\u043E\u0434\u043D\u044F\u043B \u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442 \u2014 \u043F\u0440\u044F\u043C\u043E \u043F\u0435\u0440\u0435\u0434\u043E \u043C\u043D\u043E\u0439 \u0441\u0442\u043E\u044F\u043B\u043E \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0435 \u043E\u0447\u0435\u0440\u0442\u0430\u043D\u0438\u0435 \u0444\u0438\u0433\u0443\u0440\u044B.\n\u041A\u043E\u0433\u0434\u0430 \u0449\u0451\u043B\u043A\u043D\u0443\u043B \u0437\u0430\u0442\u0432\u043E\u0440, \u043E\u043D\u043E \u0438\u0441\u0447\u0435\u0437\u043B\u043E.\n\n<mark=#4CAF5055>\u041D\u0443\u0436\u043D\u043E \u0438\u0434\u0442\u0438 \u0434\u0430\u043B\u044C\u0448\u0435 \u043F\u043E \u0442\u0440\u043E\u043F\u0435 \u0432\u0433\u043B\u0443\u0431\u044C \u043B\u0435\u0441\u0430 \u0438 \u0432\u044B\u044F\u0441\u043D\u0438\u0442\u044C, \u0447\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043F\u0440\u043E\u0438\u0441\u0445\u043E\u0434\u0438\u0442.</mark>"
+  subtitleAfterPhoto: "\u0427\u0451\u0440\u0442... \u0422\u0430\u043C \u0436\u0435 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435 \u0431\u044B\u043B\u043E! \u0421\u043D\u0438\u043C\u043E\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D \u0432 \u0431\u043B\u043E\u043A\u043D\u043E\u0442\u0435 [TAB]."
+  showAccidentGlitch: 0
+  tearsPhotoAndTriggersMadness: 0
+  madnessReward: 0.25
+  hiddenSpiritObject: {fileID: 0}
+  markerRadius: 11
+  markerInterval: 4.5

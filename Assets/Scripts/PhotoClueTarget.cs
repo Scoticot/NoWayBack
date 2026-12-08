@@ -98,6 +98,12 @@ namespace NoWayBack
             if (hiddenSpiritObject != null)
                 hiddenSpiritObject.SetActive(false);
 
+            // If this clue itself is a camera-only ghost (Layer 31), vanish after being photographed!
+            if (gameObject.layer == 31)
+            {
+                foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            }
+
             NotebookUI.Instance?.AddPhoto(photoTitle, photoComment, capturedPhoto, tearsPhotoAndTriggersMadness);
 
             if (!string.IsNullOrEmpty(unlockNoteTitle))

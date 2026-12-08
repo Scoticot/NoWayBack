@@ -149,8 +149,9 @@ namespace NoWayBack
 
         private void TryTakePhoto()
         {
+            Camera rayCam = lensRenderCamera != null ? lensRenderCamera : _cam;
             PhotoClueTarget hitClue = null;
-            if (Physics.Raycast(_cam.transform.position, _cam.transform.forward, out RaycastHit hit, photoRange))
+            if (Physics.Raycast(rayCam.transform.position, rayCam.transform.forward, out RaycastHit hit, photoRange, ~0, QueryTriggerInteraction.Collide))
             {
                 hitClue = hit.collider.GetComponentInParent<PhotoClueTarget>();
             }
