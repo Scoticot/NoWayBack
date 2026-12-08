@@ -1,0 +1,241 @@
+using UnityEngine;
+
+namespace NoWayBack
+{
+    /// <summary>
+    /// Plays custom AudioClips if assigned in Inspector, otherwise falls back to lightweight procedural PS1-style SFX
+    /// so the vertical slice is playable and atmospheric immediately in Greybox.
+    /// </summary>
+    public class ProceduralAudioManager : MonoBehaviour
+    {
+        public static ProceduralAudioManager Instance { get; private set; }
+
+        [Header("Optional Custom Clips (Drop your .wav/.ogg here later)")]
+        [SerializeField] private AudioClip ambientForestClip;
+        [SerializeField] private AudioClip footstepClip;
+        [SerializeField] private AudioClip flashlightClickClip;
+        [SerializeField] private AudioClip cameraShutterClip;
+        [SerializeField] private AudioClip notebookWriteClip;
+        [SerializeField] private AudioClip pageFlipClip;
+        [SerializeField] private AudioClip doorCreakClip;
+        [SerializeField] private AudioClip doorSlamClip;
+        [SerializeField] private AudioClip ambulanceSirenClip;
+        [SerializeField] private AudioClip cluePingClip;
+        [SerializeField] private AudioClip heartMonitorClip;
+
+        private AudioSource _sfxSource;
+        private AudioSource _ambientSource;
+        private AudioLowPassFilter _ambientLowPass;
+
+        private AudioClip _procFootstep;
+        private AudioClip _procClick;
+        private AudioClip _procShutter;
+        private AudioClip _procWrite;
+        private AudioClip _procPage;
+        private AudioClip _procDoor;
+        private AudioClip _procSlam;
+        private AudioClip _procSiren;
+        private AudioClip _procCluePing;
+        private AudioClip _procTypeDaniel;
+        private AudioClip _procTypeForester;
+        private AudioClip _procAmbient;
+        private AudioClip _procHeartBeep;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.spatialBlend = 0f;
+
+            _ambientSource = gameObject.AddComponent<AudioSource>();
+            _ambientSource.loop = true;
+            _ambientSource.spatialBlend = 0f;
+            _ambientSource.volume = 0.28f;
+
+            _ambientLowPass = gameObject.AddComponent<AudioLowPassFilter>();
+            _ambientLowPass.cutoffFrequency = 4500f;
+
+            GenerateFallbacks();
+
+            _ambientSource.clip = ambientForestClip != null ? ambientForestClip : _procAmbient;
+            _ambientSource.Play();
+        }
+
+        private void Update()
+        {
+            float madness = SanityDirector.Instance != null ? SanityDirector.Instance.Madness01 : 0f;
+            // Distort forest ambient as Daniel's madness increases
+            _ambientSource.pitch = Mathf.Lerp(1f, 0.58f, madness);
+            _ambientLowPass.cutoffFrequency = Mathf.Lerp(4500f, 750f, madness);
+            _ambientSource.volume = Mathf.Lerp(0.25f, 0.48f, madness);
+        }
+
+        public void PlayFootstep()
+        {
+            _sfxSource.pitch = Random.Range(0.85f, 1.15f);
+            _sfxSource.PlayOneShot(footstepClip != null ? footstepClip : _procFootstep, 0.35f);
+        }
+
+        public void PlayFlashlightClick()
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(flashlightClickClip != null ? flashlightClickClip : _procClick, 0.6f);
+        }
+
+        public void PlayCameraShutter()
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(cameraShutterClip != null ? cameraShutterClip : _procShutter, 0.85f);
+        }
+
+        public void PlayNotebookWrite()
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(notebookWriteClip != null ? notebookWriteClip : _procWrite, 0.7f);
+        }
+
+        public void PlayPageFlip()
+        {
+            _sfxSource.pitch = Random.Range(0.92f, 1.08f);
+            _sfxSource.PlayOneShot(pageFlipClip != null ? pageFlipClip : _procPage, 0.55f);
+        }
+
+        public void PlayDoorCreak()
+        {
+            _sfxSource.pitch = Random.Range(0.9f, 1.05f);
+            _sfxSource.PlayOneShot(doorCreakClip != null ? doorCreakClip : _procDoor, 0.75f);
+        }
+
+        public void PlayDoorSlam()
+        {
+            _sfxSource.pitch = 0.85f;
+            _sfxSource.PlayOneShot(doorSlamClip != null ? doorSlamClip : _procSlam, 1f);
+        }
+
+        public void PlayAmbulanceSiren(float volume = 0.5f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(ambulanceSirenClip != null ? ambulanceSirenClip : _procSiren, volume);
+        }
+
+        public void PlayClueMarkerPing(float volume = 0.35f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(cluePingClip != null ? cluePingClip : _procCluePing, volume);
+        }
+
+        public void PlayTypeBlip(bool isForester)
+        {
+            _sfxSource.pitch = isForester ? Random.Range(0.75f, 0.88f) : Random.Range(1.05f, 1.2f);
+            _sfxSource.PlayOneShot(isForester ? _procTypeForester : _procTypeDaniel, 0.25f);
+        }
+
+        public void PlayHeartMonitor()
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(heartMonitorClip != null ? heartMonitorClip : _procHeartBeep, 0.65f);
+        }
+
+        private void GenerateFallbacks()
+        {
+            _procFootstep = CreateNoiseClip("ProcFootstep", 0.09f, 120f, 0.7f);
+            _procClick = CreateToneClip("ProcClick", 0.04f, 1400f, 600f, true);
+            _procShutter = CreateNoiseClip("ProcShutter", 0.16f, 900f, 0.9f);
+            _procWrite = CreateNoiseClip("ProcWrite", 0.22f, 2200f, 0.35f);
+            _procPage = CreateNoiseClip("ProcPage", 0.14f, 1600f, 0.45f);
+            _procDoor = CreateToneClip("ProcDoor", 0.45f, 190f, 130f, false);
+            _procSlam = CreateNoiseClip("ProcSlam", 0.38f, 80f, 1f);
+            _procSiren = CreateSirenClip("ProcSiren", 2.6f);
+            _procCluePing = CreateToneClip("ProcCluePing", 0.45f, 740f, 520f, false);
+            _procTypeDaniel = CreateToneClip("ProcTypeDaniel", 0.032f, 260f, 210f, true);
+            _procTypeForester = CreateToneClip("ProcTypeForester", 0.04f, 155f, 125f, true);
+            _procAmbient = CreateWindLoopClip("ProcWind", 4.0f);
+            _procHeartBeep = CreateToneClip("ProcHeartBeep", 0.14f, 1050f, 1050f, false);
+        }
+
+        private static AudioClip CreateToneClip(string name, float duration, float startHz, float endHz, bool sharp)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            float phase = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float hz = Mathf.Lerp(startHz, endHz, t);
+                phase += 2f * Mathf.PI * hz / sr;
+                float env = sharp ? (1f - t) * (1f - t) : Mathf.Sin(t * Mathf.PI);
+                data[i] = Mathf.Sin(phase) * env * 0.5f;
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateNoiseClip(string name, float duration, float lowpassFactor, float gain)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            float smooth = 0f;
+            float alpha = Mathf.Clamp01(lowpassFactor / (sr * 0.25f));
+            var rng = new System.Random(name.GetHashCode());
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                smooth = Mathf.Lerp(smooth, raw, alpha);
+                float env = (1f - t) * (1f - t);
+                data[i] = smooth * env * gain;
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateSirenClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.RoundToInt(sr * duration);
+            float[] data = new float[samples];
+            float phase = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float hz = Mathf.Lerp(620f, 880f, 0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 4f));
+                phase += 2f * Mathf.PI * hz / sr;
+                float env = Mathf.Sin(t * Mathf.PI);
+                data[i] = Mathf.Sin(phase) * env * 0.35f;
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateWindLoopClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.RoundToInt(sr * duration);
+            float[] data = new float[samples];
+            float smooth = 0f;
+            var rng = new System.Random(42);
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                smooth = Mathf.Lerp(smooth, raw, 0.025f);
+                float swell = 0.65f + 0.35f * Mathf.Sin(t * Mathf.PI * 2f);
+                data[i] = smooth * swell * 0.6f;
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+}
