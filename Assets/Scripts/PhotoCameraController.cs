@@ -154,14 +154,14 @@ namespace NoWayBack
                 flashOverlay.color = new Color(1f, 1f, 1f, 0f);
             }
 
-            // Optional 0.35s glitch vision (broken pickup / ambulance)
+            // Optional 0.35s glitch vision (brief inexplicable flash — no direct spoilers!)
             if (clue.ShowAccidentGlitch && glitchOverlayRoot != null)
             {
                 if (glitchLabel != null)
-                    glitchLabel.text = "[ ВСПЫШКА ПАМЯТИ: РАЗБИТЫЙ ПИКАП / СИРЕНА СКОРОЙ ]";
+                    glitchLabel.text = "/// ... ///";
                 glitchOverlayRoot.SetActive(true);
-                ProceduralAudioManager.Instance?.PlayAmbulanceSiren(0.65f);
-                yield return new WaitForSeconds(0.42f);
+                ProceduralAudioManager.Instance?.PlayAmbulanceSiren(0.45f);
+                yield return new WaitForSeconds(0.32f);
                 glitchOverlayRoot.SetActive(false);
             }
 
