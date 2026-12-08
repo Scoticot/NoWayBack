@@ -29,3 +29,7 @@ ExportedObj/
 # OS generated files
 .DS_Store
 Thumbs.db
+# Rider / VS
+.idea/
+.vs/
+
