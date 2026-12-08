@@ -272,7 +272,6 @@ namespace NoWayBack.Editor
             scaler.referenceResolution = new Vector2(1280, 720);
             canvasObj.AddComponent<GraphicRaycaster>();
 
-            CreateUIPanel(canvasObj.transform, "Crosshair", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6, 6), new Color(1, 1, 1, 0.7f));
             var hint = CreateUIText(canvasObj.transform, "ControlsHint",
                 "WASD: Ходьба | Shift: Спринт | Ctrl: Присед | F: Фонарик | ПКМ/Q: Камера | ЛКМ: Фото | TAB: Блокнот | M: Карта | E: Взаимод.",
                 new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -24), new Vector2(-32, 32), 14, TextAlignmentOptions.Left);
