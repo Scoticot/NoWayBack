@@ -169,9 +169,7 @@ namespace NoWayBack
             for (int i = 0; i < text.Length; i++)
             {
                 lineText.text += text[i];
-                if (i % 2 == 0 && !char.IsWhiteSpace(text[i]))
-                    ProceduralAudioManager.Instance?.PlayTypeBlip(isForester);
-                yield return new WaitForSeconds(0.018f);
+                yield return new WaitForSeconds(0.016f);
             }
             _typingRoutine = null;
         }

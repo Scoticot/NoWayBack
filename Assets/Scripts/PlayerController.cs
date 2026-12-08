@@ -25,8 +25,8 @@ namespace NoWayBack
         [SerializeField] private float maxLookAngle = 82f;
 
         [Header("Head Bob & Footsteps")]
-        [SerializeField] private float bobFrequency = 9f;
-        [SerializeField] private float bobAmplitude = 0.035f;
+        [SerializeField] private float bobFrequency = 7.5f;
+        [SerializeField] private float bobAmplitude = 0.014f;
 
         public bool ControlsLocked { get; set; }
         public Transform CameraPivot => cameraPivot;
@@ -35,7 +35,9 @@ namespace NoWayBack
         private float _pitch;
         private float _verticalVelocity;
         private bool _isCrouching;
+        private float _currentEyeY;
         private float _bobTimer;
+        private float _bobBlend;
         private float _stepAccumulator;
 
         private void Awake()
@@ -43,6 +45,7 @@ namespace NoWayBack
             _cc = GetComponent<CharacterController>();
             if (cameraPivot == null && Camera.main != null)
                 cameraPivot = Camera.main.transform;
+            _currentEyeY = standingEyeY;
 
             LockCursor(true);
         }
@@ -99,31 +102,30 @@ namespace NoWayBack
             Vector3 velocity = horizontal + Vector3.up * _verticalVelocity;
             _cc.Move(velocity * Time.deltaTime);
 
-            // Subtle PS1-style head bob & footstep audio
+            // Smooth, subtle head bob & footstep audio (no accumulation jitter)
             if (cameraPivot != null)
             {
-                float baseEyeY = _isCrouching ? crouchEyeY : standingEyeY;
-                float currentY = Mathf.Lerp(cameraPivot.localPosition.y, baseEyeY, Time.deltaTime * crouchLerpSpeed);
+                float targetEyeY = _isCrouching ? crouchEyeY : standingEyeY;
+                _currentEyeY = Mathf.Lerp(_currentEyeY, targetEyeY, Time.deltaTime * crouchLerpSpeed);
 
-                if (move.sqrMagnitude > 0.05f && _cc.isGrounded)
+                bool isMoving = move.sqrMagnitude > 0.05f && _cc.isGrounded;
+                _bobBlend = Mathf.MoveTowards(_bobBlend, isMoving ? 1f : 0f, Time.deltaTime * 6f);
+
+                if (isMoving)
                 {
-                    float freq = sprinting ? bobFrequency * 1.35f : (_isCrouching ? bobFrequency * 0.65f : bobFrequency);
+                    float freq = sprinting ? bobFrequency * 1.25f : (_isCrouching ? bobFrequency * 0.7f : bobFrequency);
                     _bobTimer += Time.deltaTime * freq;
-                    currentY += Mathf.Sin(_bobTimer) * bobAmplitude;
 
-                    _stepAccumulator += Time.deltaTime * (sprinting ? 2.4f : (_isCrouching ? 1.0f : 1.65f));
+                    _stepAccumulator += Time.deltaTime * (sprinting ? 2.2f : (_isCrouching ? 1.0f : 1.55f));
                     if (_stepAccumulator >= 1f)
                     {
                         _stepAccumulator = 0f;
                         ProceduralAudioManager.Instance?.PlayFootstep();
                     }
                 }
-                else
-                {
-                    _bobTimer = 0f;
-                }
 
-                cameraPivot.localPosition = new Vector3(0f, currentY, 0f);
+                float bobOffset = Mathf.Sin(_bobTimer) * bobAmplitude * _bobBlend;
+                cameraPivot.localPosition = new Vector3(0f, _currentEyeY + bobOffset, 0f);
             }
         }
     }

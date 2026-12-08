@@ -35,9 +35,7 @@ namespace NoWayBack
             for (int i = 0; i < message.Length; i++)
             {
                 subtitleText.text += message[i];
-                if (i % 3 == 0 && !char.IsWhiteSpace(message[i]))
-                    ProceduralAudioManager.Instance?.PlayTypeBlip(false);
-                yield return new WaitForSeconds(0.022f);
+                yield return new WaitForSeconds(0.018f);
             }
             yield return new WaitForSeconds(duration);
             subtitleText.text = "";
