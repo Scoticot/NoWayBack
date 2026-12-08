@@ -130,10 +130,6 @@ Shader "NoWayBack/CameraLCDScreen"
                     else if (fill) col = lerp(col, half3(0.35, 0.85, 0.45), 0.75);
                 }
 
-                // Subtle diagonal LCD glass reflection sheen
-                float sheen = smoothstep(0.18, 0.0, abs((uv.x * 0.7 + uv.y) - 1.15)) * 0.06;
-                col += sheen;
-
                 // Slight black mask outside curved frame
                 if (curvedUV.x < 0.0 || curvedUV.x > 1.0 || curvedUV.y < 0.0 || curvedUV.y > 1.0)
                     col = half3(0.01, 0.01, 0.01);
