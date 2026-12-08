@@ -48,20 +48,39 @@ namespace NoWayBack.Editor
             // 3. Create new clean scene
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Fears to Fathom deep cold blue-grey forest night fog & moonlight
-            Color nightFog = new Color(0.055f, 0.075f, 0.115f);
+            // Deep dark night sky with stars + cold night fog
+            Color nightFog = new Color(0.018f, 0.026f, 0.045f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = nightFog;
-            RenderSettings.fogDensity = 0.036f;
+            RenderSettings.fogDensity = 0.028f;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.11f, 0.14f, 0.21f);
+            RenderSettings.ambientLight = new Color(0.045f, 0.06f, 0.095f);
+
+            // Assign custom Starry Night Skybox material
+            Shader skyShader = Shader.Find("NoWayBack/NightSkyStars");
+            if (skyShader != null)
+            {
+                string skyMatPath = $"{MatFolder}/URP_NightSkyStars.mat";
+                Material skyMat = AssetDatabase.LoadAssetAtPath<Material>(skyMatPath);
+                if (skyMat == null)
+                {
+                    skyMat = new Material(skyShader);
+                    AssetDatabase.CreateAsset(skyMat, skyMatPath);
+                }
+                else
+                {
+                    skyMat.shader = skyShader;
+                }
+                EditorUtility.SetDirty(skyMat);
+                RenderSettings.skybox = skyMat;
+            }
 
             GameObject moonObj = new GameObject("Moonlight");
             Light moon = moonObj.AddComponent<Light>();
             moon.type = LightType.Directional;
-            moon.color = new Color(0.58f, 0.70f, 0.95f);
-            moon.intensity = 0.55f;
+            moon.color = new Color(0.45f, 0.56f, 0.82f);
+            moon.intensity = 0.24f;
             moon.shadows = LightShadows.Soft;
             moonObj.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
 
@@ -204,8 +223,8 @@ namespace NoWayBack.Editor
             Camera cam = camObj.AddComponent<Camera>();
             cam.fieldOfView = 62f;
             cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 130f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.farClipPlane = 160f;
+            cam.clearFlags = CameraClearFlags.Skybox;
             cam.backgroundColor = nightFog;
             camObj.AddComponent<AudioListener>();
             var urpCam = camObj.AddComponent<UniversalAdditionalCameraData>();
@@ -216,9 +235,10 @@ namespace NoWayBack.Editor
             flashObj.transform.localPosition = new Vector3(0.22f, -0.18f, 0.2f);
             Light spot = flashObj.AddComponent<Light>();
             spot.type = LightType.Spot;
-            spot.range = 20f;
-            spot.spotAngle = 44f;
-            spot.intensity = 4.2f;
+            spot.range = 38f;
+            spot.spotAngle = 58f;
+            spot.innerSpotAngle = 28f;
+            spot.intensity = 16.0f;
             spot.shadows = LightShadows.Soft;
             flashObj.AddComponent<FlashlightController>();
 

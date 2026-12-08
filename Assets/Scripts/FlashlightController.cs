@@ -6,10 +6,11 @@ namespace NoWayBack
     public class FlashlightController : MonoBehaviour
     {
         [SerializeField] private Light flashlight;
-        [SerializeField] private float baseIntensity = 3.2f;
-        [SerializeField] private float spotRange = 14f;
-        [SerializeField] private float spotAngle = 38f;
-        [SerializeField] private Color normalColor = new Color(1f, 0.94f, 0.82f);
+        [SerializeField] private float baseIntensity = 16.0f;
+        [SerializeField] private float spotRange = 38f;
+        [SerializeField] private float spotAngle = 58f;
+        [SerializeField] private float innerSpotAngle = 28f;
+        [SerializeField] private Color normalColor = new Color(1f, 0.96f, 0.88f);
         [SerializeField] private Color madnessColor = new Color(1f, 0.45f, 0.38f);
 
         private bool _isOn = true;
@@ -27,6 +28,7 @@ namespace NoWayBack
                 flashlight.type = LightType.Spot;
                 flashlight.range = spotRange;
                 flashlight.spotAngle = spotAngle;
+                flashlight.innerSpotAngle = innerSpotAngle;
                 flashlight.intensity = baseIntensity;
                 flashlight.color = normalColor;
             }
