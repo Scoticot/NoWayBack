@@ -132,5 +132,12 @@ namespace NoWayBack
                 cameraPivot.localPosition = new Vector3(0f, _currentEyeY + bobOffset, 0f);
             }
         }
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var barrier = hit.collider.GetComponentInChildren<TrailBoundaryBarrier>();
+            if (barrier != null)
+                barrier.NotifyBlocked();
+        }
     }
 }
