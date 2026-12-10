@@ -21,6 +21,7 @@ namespace NoWayBack
         [SerializeField] private bool tearsPhotoAndTriggersMadness;
         [SerializeField] private float madnessReward = 0.25f;
         [SerializeField] private GameObject hiddenSpiritObject;
+        [SerializeField] private GameObject cameraOnlySpiritToVanish;
 
         [Header("Audio Marker")]
         [SerializeField] private float markerRadius = 11f;
@@ -97,6 +98,9 @@ namespace NoWayBack
 
             if (hiddenSpiritObject != null)
                 hiddenSpiritObject.SetActive(false);
+
+            if (cameraOnlySpiritToVanish != null)
+                cameraOnlySpiritToVanish.SetActive(false);
 
             // If this clue itself is a camera-only ghost (Layer 31), vanish after being photographed!
             if (gameObject.layer == 31)

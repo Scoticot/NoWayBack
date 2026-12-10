@@ -2,22 +2,92 @@ Shader "NoWayBack/SpiritOutline"
 {
     Properties
     {
-        _RimColor ("Outline Glow Color", Color) = (0.76, 0.88, 1.0, 1)
-        _CoreColor ("Void Core Color", Color) = (0.015, 0.02, 0.035, 1)
-        _RimPower ("Outline Sharpness", Range(1.0, 6.0)) = 2.6
-        _RimIntensity ("Outline Brightness", Range(0.5, 4.0)) = 2.1
-        _CoreAlpha ("Dark Core Opacity", Range(0.0, 0.85)) = 0.48
-        _GlitchStrength ("VHS Glitch Twitch", Range(0.0, 0.08)) = 0.028
+        _RimColor ("Ghost Rim Color", Color) = (0.82, 0.90, 0.98, 1)
+        _CoreColor ("Ghost Mist Color", Color) = (0.58, 0.68, 0.78, 1)
+        _RimPower ("Outline Sharpness", Range(0.8, 5.0)) = 1.95
+        _RimIntensity ("Outline Brightness", Range(0.4, 3.0)) = 1.45
+        _CoreAlpha ("Mist Body Opacity", Range(0.05, 0.65)) = 0.22
+        _RimAlpha ("Rim Opacity", Range(0.2, 1.0)) = 0.76
+        _GlitchStrength ("VHS Horizontal Slice Shift", Range(0.0, 0.08)) = 0.024
+        _ScanlineDensity ("VHS Scanline Density", Range(40.0, 300.0)) = 155.0
     }
     SubShader
     {
-        Tags { "Queue"="Transparent+10" "RenderType"="Transparent" "IgnoreProjector"="True" }
-        Blend SrcAlpha OneMinusSrcAlpha
-        ZWrite Off
-        Cull Back
+        Tags { "Queue"="Transparent+10" "RenderType"="Transparent" "IgnoreProjector"="True" "RenderPipeline"="UniversalPipeline" }
 
+        // Pass 1: Depth Pre-Pass so internal mesh intersections (sleeves/thighs/hair) never double-blend!
         Pass
         {
+            Name "SpiritDepthPrePass"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            ColorMask 0
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex vertDepth
+            #pragma fragment fragDepth
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; };
+            struct Varyings { float4 positionHCS : SV_POSITION; };
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _RimColor;
+                half4 _CoreColor;
+                float _RimPower;
+                float _RimIntensity;
+                float _CoreAlpha;
+                float _RimAlpha;
+                float _GlitchStrength;
+                float _ScanlineDensity;
+            CBUFFER_END
+
+            float hash11_d(float p)
+            {
+                p = frac(p * 0.1031);
+                p *= p + 33.33;
+                p *= p + p;
+                return frac(p);
+            }
+
+            Varyings vertDepth(Attributes IN)
+            {
+                Varyings OUT;
+                float3 pos = IN.positionOS.xyz;
+
+                // Subtle ghostly hover sway
+                pos.x += sin(_Time.y * 1.4 + pos.y * 3.2) * 0.005 * saturate(pos.y);
+
+                // Horizontal VHS slice jitter (matches main pass identically)
+                float tStep = floor(_Time.y * 10.0);
+                float sliceId = floor(pos.y * 22.0);
+                float sliceRand = hash11_d(sliceId + tStep * 0.37);
+                float activeSlice = step(0.84, sliceRand);
+                float shift = (hash11_d(sliceId * 3.1 + tStep) - 0.5) * 2.0 * _GlitchStrength * activeSlice;
+                pos.x += shift * saturate(pos.y * 1.2);
+
+                OUT.positionHCS = TransformObjectToHClip(pos);
+                return OUT;
+            }
+
+            half4 fragDepth(Varyings IN) : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        // Pass 2: Main Pale Translucent Ghost Body + VHS Scanlines & Soft Foot Dissolve
+        Pass
+        {
+            Name "SpiritMainBody"
+            Tags { "LightMode"="UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            ZTest LEqual
+            Cull Back
+
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -35,7 +105,7 @@ Shader "NoWayBack/SpiritOutline"
                 float3 normalWS : TEXCOORD0;
                 float3 viewDirWS : TEXCOORD1;
                 float3 localPos : TEXCOORD2;
-                float glitchFlash : TEXCOORD3;
+                float sliceEnergy : TEXCOORD3;
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -44,7 +114,9 @@ Shader "NoWayBack/SpiritOutline"
                 float _RimPower;
                 float _RimIntensity;
                 float _CoreAlpha;
+                float _RimAlpha;
                 float _GlitchStrength;
+                float _ScanlineDensity;
             CBUFFER_END
 
             float hash11(float p)
@@ -60,24 +132,21 @@ Shader "NoWayBack/SpiritOutline"
                 Varyings OUT;
                 float3 pos = IN.positionOS.xyz;
 
-                // Slow eerie spectral breathing/drifting sway
-                float sway = sin(_Time.y * 1.9 + pos.y * 4.0) * 0.010 * saturate(pos.y);
-                pos.x += sway;
+                pos.x += sin(_Time.y * 1.4 + pos.y * 3.2) * 0.005 * saturate(pos.y);
 
-                // Sudden unsettling horror VHS twitch every ~3 seconds (head/upper body snaps slightly)
-                float tSlice = floor(_Time.y * 14.0);
-                float burst = step(0.955, hash11(floor(_Time.y * 2.5)));
-                float band = step(0.5, frac(pos.y * 5.0 + hash11(tSlice)));
-                float twitch = (hash11(tSlice * 1.7 + band) - 0.5) * 2.0 * _GlitchStrength * burst;
-                pos.x += twitch * saturate(pos.y * 0.9);
-                pos.z += twitch * 0.4;
+                float tStep = floor(_Time.y * 10.0);
+                float sliceId = floor(pos.y * 22.0);
+                float sliceRand = hash11(sliceId + tStep * 0.37);
+                float activeSlice = step(0.84, sliceRand);
+                float shift = (hash11(sliceId * 3.1 + tStep) - 0.5) * 2.0 * _GlitchStrength * activeSlice;
+                pos.x += shift * saturate(pos.y * 1.2);
 
                 float3 posWS = TransformObjectToWorld(pos);
                 OUT.positionHCS = TransformWorldToHClip(posWS);
                 OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.viewDirWS = GetWorldSpaceViewDir(posWS);
                 OUT.localPos = pos;
-                OUT.glitchFlash = burst;
+                OUT.sliceEnergy = activeSlice;
                 return OUT;
             }
 
@@ -86,27 +155,29 @@ Shader "NoWayBack/SpiritOutline"
                 float3 N = normalize(IN.normalWS);
                 float3 V = normalize(IN.viewDirWS);
 
-                // Sharp haunting Fresnel contour along dress folds, hair, hands & hollow eye sockets
+                // Soft ghostly Fresnel + faint top-down shading so child face/hair/clothing creases read clearly!
                 float ndotv = saturate(abs(dot(N, V)));
                 float rim = pow(1.0 - ndotv, _RimPower);
-                float fineRim = pow(1.0 - ndotv, _RimPower * 2.2);
+                float softForm = 0.65 + 0.35 * saturate(N.y * 0.5 + 0.5);
 
-                // Rising spectral mist wisps moving gently upward
-                float wisp = 0.72 + 0.28 * sin(IN.localPos.y * 16.0 - _Time.y * 2.4 + sin(IN.localPos.x * 14.0) * 1.8);
+                // Gentle ethereal mist drift
+                float mist = 0.84 + 0.16 * sin(IN.localPos.y * 14.0 - _Time.y * 1.8 + sin(IN.localPos.x * 12.0));
 
-                // Soft dissolve at bottom hem into forest fog
-                float bottomFade = smoothstep(0.03, 0.26, IN.localPos.y);
+                // Dissolve feet/ankles softly into forest ground (matches reference!)
+                float bottomFade = smoothstep(0.03, 0.32, IN.localPos.y);
 
-                // Combine dark light-absorbing void core + glowing spectral contour + subtle glitch flare
-                float rimBoost = _RimIntensity * (1.0 + IN.glitchFlash * 0.65);
-                half3 rimCol = _RimColor.rgb * (rim * rimBoost * wisp + fineRim * 0.85);
-                half3 col = lerp(_CoreColor.rgb, rimCol, saturate(rim * 1.15));
+                // Horizontal VHS scanline banding + subtle static sparkle
+                float scan = 0.80 + 0.20 * sin(IN.localPos.y * _ScanlineDensity + _Time.y * 9.0);
+                float bandNoise = hash11(floor(IN.localPos.y * 55.0) + floor(_Time.y * 16.0) * 0.13);
+                float glitchBand = step(0.88, bandNoise) * 0.28 + IN.sliceEnergy * 0.25;
 
-                // Subtle VHS horizontal scan distortion lines on the ghost itself
-                float scan = 0.90 + 0.10 * sin(IN.localPos.y * 180.0 + _Time.y * 12.0);
-                float alpha = saturate((_CoreAlpha * wisp + rim * 0.92) * bottomFade * scan);
+                // Pale translucent mist interior + crisp ghostly white-blue rim (NO dark/black core!)
+                half3 bodyCol = _CoreColor.rgb * softForm * mist;
+                half3 rimCol = _RimColor.rgb * (rim * _RimIntensity + glitchBand * 0.55);
+                half3 col = bodyCol + rimCol;
 
-                return half4(col, alpha);
+                float alpha = (_CoreAlpha * mist + rim * _RimAlpha + glitchBand * 0.22) * bottomFade * scan;
+                return half4(col, saturate(alpha));
             }
             ENDHLSL
         }
