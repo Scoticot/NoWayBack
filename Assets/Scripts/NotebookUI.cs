@@ -221,6 +221,7 @@ namespace NoWayBack
 
             if (_isOpen)
             {
+                PhotoCameraController.Instance?.StowCamera();
                 ProceduralAudioManager.Instance?.PlayNotebookOpen();
                 RefreshView();
             }
@@ -390,7 +391,8 @@ namespace NoWayBack
                         "<b>Shift</b> — Спринт\n" +
                         "<b>Ctrl / C</b> — Присесть\n" +
                         "<b>F</b> — Вкл/Выкл фонарик\n" +
-                        "<b>ПКМ / Q</b> — Поднять фотоаппарат\n" +
+                        "<b>Q</b> — Достать / убрать фотоаппарат\n" +
+                        "<b>ПКМ</b> — Смотреть в экранчик камеры\n" +
                         "<b>ЛКМ</b> — Сделать фото\n" +
                         "<b>TAB / J</b> — Дневник\n" +
                         "<b>M</b> — Открыть карту\n" +

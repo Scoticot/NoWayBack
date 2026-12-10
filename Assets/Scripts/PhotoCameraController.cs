@@ -23,9 +23,11 @@ namespace NoWayBack
         [Header("3D Held Camera Model & Live LCD Screen")]
         [SerializeField] private Transform heldCameraModel;
         [SerializeField] private Camera lensRenderCamera;
-        [SerializeField] private Vector3 hipLocalPos = new Vector3(0.18f, -0.15f, 0.34f);
-        [SerializeField] private Vector3 hipLocalEuler = new Vector3(5f, 168f, 0f);
-        [SerializeField] private Vector3 eyeLocalPos = new Vector3(0.0f, -0.008f, 0.20f);
+        [SerializeField] private Vector3 stowedLocalPos = new Vector3(0.18f, -0.46f, 0.24f);
+        [SerializeField] private Vector3 stowedLocalEuler = new Vector3(32f, 168f, 0f);
+        [SerializeField] private Vector3 hipLocalPos = new Vector3(0.18f, -0.14f, 0.34f);
+        [SerializeField] private Vector3 hipLocalEuler = new Vector3(4f, 168f, 0f);
+        [SerializeField] private Vector3 eyeLocalPos = new Vector3(0.0f, 0.005f, 0.17f);
         [SerializeField] private Vector3 eyeLocalEuler = new Vector3(0f, 180f, 0f);
         [SerializeField] private Light cameraFlashLight;
 
@@ -35,12 +37,14 @@ namespace NoWayBack
         [SerializeField] private GameObject glitchOverlayRoot;
         [SerializeField] private TextMeshProUGUI glitchLabel;
 
+        public bool IsCameraEquipped { get; private set; }
         public bool IsCameraRaised { get; private set; }
 
         private Camera _cam;
         private PlayerController _player;
         private readonly List<PhotoClueTarget> _allClues = new List<PhotoClueTarget>();
         private bool _isCapturing;
+        private float _equipLerp;
         private float _raiseLerp;
 
         public void SetHeldCameraModel(Transform model, Light flashLight = null)
@@ -49,8 +53,9 @@ namespace NoWayBack
             cameraFlashLight = flashLight;
             if (heldCameraModel != null)
             {
-                heldCameraModel.localPosition = hipLocalPos;
-                heldCameraModel.localRotation = Quaternion.Euler(hipLocalEuler);
+                heldCameraModel.localPosition = stowedLocalPos;
+                heldCameraModel.localRotation = Quaternion.Euler(stowedLocalEuler);
+                heldCameraModel.gameObject.SetActive(false);
             }
             if (cameraFlashLight != null) cameraFlashLight.enabled = false;
         }
@@ -60,6 +65,25 @@ namespace NoWayBack
             Instance = this;
             _player = GetComponent<PlayerController>();
             _cam = Camera.main;
+
+            // Start with camera stowed away (press Q to equip)
+            IsCameraEquipped = false;
+            IsCameraRaised = false;
+            _equipLerp = 0f;
+            _raiseLerp = 0f;
+            if (heldCameraModel != null)
+            {
+                heldCameraModel.localPosition = stowedLocalPos;
+                heldCameraModel.localRotation = Quaternion.Euler(stowedLocalEuler);
+                heldCameraModel.gameObject.SetActive(false);
+            }
+            if (lensRenderCamera != null) lensRenderCamera.enabled = false;
+        }
+
+        public void StowCamera()
+        {
+            IsCameraEquipped = false;
+            SetCameraRaised(false);
         }
 
         public void RegisterClue(PhotoClueTarget clue)
@@ -83,53 +107,79 @@ namespace NoWayBack
             if (_cam == null) _cam = Camera.main;
             if (_cam == null) return;
 
-            if (_player != null && _player.ControlsLocked)
+            bool locked = _player != null && _player.ControlsLocked;
+            if (locked)
             {
-                if (IsCameraRaised) SetCameraRaised(false);
-                return;
+                // Automatically stow camera whenever Notebook or Dialogue opens!
+                if (IsCameraEquipped || IsCameraRaised)
+                    StowCamera();
+            }
+            else
+            {
+                var mouse = Mouse.current;
+                var kb = Keyboard.current;
+                if (mouse != null && kb != null)
+                {
+                    // Q equips or stows the camera completely
+                    if (kb.qKey.wasPressedThisFrame)
+                    {
+                        IsCameraEquipped = !IsCameraEquipped;
+                        if (!IsCameraEquipped)
+                            SetCameraRaised(false);
+                    }
+
+                    // Right Click raises/lowers camera to eye (only while equipped!)
+                    if (IsCameraEquipped && mouse.rightButton.wasPressedThisFrame)
+                    {
+                        SetCameraRaised(!IsCameraRaised);
+                    }
+
+                    // Left Click takes photo while raised to eye
+                    if (IsCameraEquipped && IsCameraRaised && _raiseLerp >= 0.82f && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
+                    {
+                        TryTakePhoto();
+                    }
+                }
             }
 
-            var mouse = Mouse.current;
-            var kb = Keyboard.current;
-            if (mouse == null || kb == null) return;
-
-            // Right Click or Q toggles camera viewfinder
-            if (mouse.rightButton.wasPressedThisFrame || kb.qKey.wasPressedThisFrame)
-            {
-                SetCameraRaised(!IsCameraRaised);
-            }
-
-            // Smooth FOV zoom + 3D Leica camera raise-to-eye animation (keep 3D model visible so player looks into the live LCD!)
-            float targetFov = IsCameraRaised ? 54f : normalFov;
+            // Smooth FOV zoom + 2-stage animation (stowed <-> hip <-> eye)
+            float targetFov = (IsCameraEquipped && IsCameraRaised) ? 54f : normalFov;
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
 
-            _raiseLerp = Mathf.MoveTowards(_raiseLerp, IsCameraRaised ? 1f : 0f, Time.deltaTime * 6.5f);
+            _equipLerp = Mathf.MoveTowards(_equipLerp, IsCameraEquipped ? 1f : 0f, Time.deltaTime * 6.5f);
+            _raiseLerp = Mathf.MoveTowards(_raiseLerp, (IsCameraEquipped && IsCameraRaised) ? 1f : 0f, Time.deltaTime * 6.5f);
+
+            bool cameraVisible = _equipLerp > 0.01f;
             if (heldCameraModel != null)
             {
-                float s = _raiseLerp * _raiseLerp * (3f - 2f * _raiseLerp);
-                float sway = Mathf.Sin(Time.time * 2.2f) * 0.003f * (1f - s);
-                heldCameraModel.localPosition = Vector3.Lerp(hipLocalPos + new Vector3(0f, sway, 0f), eyeLocalPos, s);
-                heldCameraModel.localRotation = Quaternion.Slerp(Quaternion.Euler(hipLocalEuler), Quaternion.Euler(eyeLocalEuler), s);
-                if (!heldCameraModel.gameObject.activeSelf)
-                    heldCameraModel.gameObject.SetActive(true);
+                if (heldCameraModel.gameObject.activeSelf != cameraVisible)
+                    heldCameraModel.gameObject.SetActive(cameraVisible);
+
+                if (cameraVisible)
+                {
+                    float e = _equipLerp * _equipLerp * (3f - 2f * _equipLerp);
+                    float s = _raiseLerp * _raiseLerp * (3f - 2f * _raiseLerp);
+                    float sway = Mathf.Sin(Time.time * 2.2f) * 0.003f * (1f - s);
+
+                    Vector3 hipPosWithSway = hipLocalPos + new Vector3(0f, sway, 0f);
+                    Vector3 basePos = Vector3.Lerp(stowedLocalPos, hipPosWithSway, e);
+                    Quaternion baseRot = Quaternion.Slerp(Quaternion.Euler(stowedLocalEuler), Quaternion.Euler(hipLocalEuler), e);
+
+                    heldCameraModel.localPosition = Vector3.Lerp(basePos, eyeLocalPos, s);
+                    heldCameraModel.localRotation = Quaternion.Slerp(baseRot, Quaternion.Euler(eyeLocalEuler), s);
+                }
             }
 
-            // Keep live LCD render camera active (always rendering live preview on the back screen!)
-            if (lensRenderCamera != null && !lensRenderCamera.enabled)
-                lensRenderCamera.enabled = true;
+            // Render live LCD only when camera is actually out (saves GPU when stowed!)
+            if (lensRenderCamera != null && lensRenderCamera.enabled != cameraVisible)
+                lensRenderCamera.enabled = cameraVisible;
 
             // Only show fullscreen UI viewfinder if there is NO live LCD camera attached
             if (viewfinderRoot != null)
             {
-                bool showVf = (lensRenderCamera == null) && IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing;
+                bool showVf = (lensRenderCamera == null) && IsCameraEquipped && IsCameraRaised && _raiseLerp >= 0.85f && !_isCapturing;
                 if (viewfinderRoot.activeSelf != showVf)
                     viewfinderRoot.SetActive(showVf);
-            }
-
-            // Left Click takes photo while raised
-            if (IsCameraRaised && _raiseLerp >= 0.82f && !_isCapturing && mouse.leftButton.wasPressedThisFrame)
-            {
-                TryTakePhoto();
             }
         }
 
