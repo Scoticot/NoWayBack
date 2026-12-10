@@ -108,15 +108,15 @@ Shader "NoWayBack/VolumetricFogWall"
 
             half4 frag(Varyings IN) : SV_Target
             {
-                // Seamless world-space drifting fog wisps (no seams between adjacent wall quads!)
+                // Seamless world-space Silent Hill swirling fog wisps (domain-warped FBM!)
                 float2 coordA = float2((IN.posWS.x + IN.posWS.z) * _NoiseScale + _Time.y * _DriftSpeed,
-                                        IN.posWS.y * _NoiseScale * 1.25 - _Time.y * _DriftSpeed * 0.25);
-                float2 coordB = float2((IN.posWS.x - IN.posWS.z) * _NoiseScale * 1.45 - _Time.y * _DriftSpeed * 0.72,
-                                        IN.posWS.y * _NoiseScale * 1.65 + _Time.y * _DriftSpeed * 0.15);
-
+                                        IN.posWS.y * _NoiseScale * 1.15 - _Time.y * _DriftSpeed * 0.25);
                 float n1 = fbm(coordA);
+                float2 coordB = float2((IN.posWS.x - IN.posWS.z) * _NoiseScale * 1.35 - _Time.y * _DriftSpeed * 0.72,
+                                        IN.posWS.y * _NoiseScale * 1.50 - _Time.y * _DriftSpeed * 0.18)
+                                + float2(n1 * 0.75, -n1 * 0.45);
                 float n2 = fbm(coordB);
-                float cloud = saturate(n1 * 0.62 + n2 * 0.52);
+                float cloud = smoothstep(0.22, 0.86, n1 * 0.48 + n2 * 0.62);
 
                 // Denser near ground (low UV.y), wispy & dissolving softly toward night sky (high UV.y)
                 float topMask = 1.0 - smoothstep(_TopFadeStart, 1.0, IN.uv.y);

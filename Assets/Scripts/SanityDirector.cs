@@ -20,9 +20,9 @@ namespace NoWayBack
         [SerializeField] private float transitionSpeed = 0.6f;
 
         [Header("Atmosphere Colors")]
-        [SerializeField] private Color duskFogColor = new Color(0.05f, 0.06f, 0.09f);
+        [SerializeField] private Color duskFogColor = new Color(0.115f, 0.122f, 0.120f);
         [SerializeField] private Color madnessFogColor = new Color(0.24f, 0.02f, 0.02f);
-        [SerializeField] private float startFogDensity = 0.032f;
+        [SerializeField] private float startFogDensity = 0.036f;
         [SerializeField] private float maxFogDensity = 0.088f;
 
         [Header("Scene References")]
@@ -153,7 +153,7 @@ namespace NoWayBack
             RenderSettings.fogDensity = Mathf.Lerp(startFogDensity, maxFogDensity, madness01);
             RenderSettings.ambientLight = Color.Lerp(new Color(0.08f, 0.09f, 0.13f), new Color(0.26f, 0.03f, 0.03f), madness01);
 
-            if (Camera.main != null)
+            if (Camera.main != null && RenderSettings.skybox == null)
             {
                 Camera.main.clearFlags = CameraClearFlags.SolidColor;
                 Camera.main.backgroundColor = fogCol;

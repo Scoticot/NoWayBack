@@ -25,16 +25,16 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _DriftSpeed: 0.12
+    - _DriftSpeed: 0.13
     - _EdgeFade: 0.03
-    - _LightScatter: 0.45
+    - _LightScatter: 0.42
     - _NearCameraFade: 1.5
     - _NoiseScale: 0.06
     - _Opacity: 0.96
     - _SoftFade: 2.2
     - _TopFadeStart: 0.68
     m_Colors:
-    - _FogColorDeep: {r: 0.024, g: 0.034, b: 0.055, a: 1}
-    - _FogColorMist: {r: 0.095, g: 0.12, b: 0.165, a: 1}
+    - _FogColorDeep: {r: 0.1, g: 0.106, b: 0.105, a: 1}
+    - _FogColorMist: {r: 0.24, g: 0.255, b: 0.252, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
