@@ -14,6 +14,8 @@ namespace NoWayBack
         [SerializeField] private AudioClip ambientForestClip;
         [SerializeField] private AudioClip footstepClip;
         [SerializeField] private AudioClip flashlightClickClip;
+        [SerializeField] private AudioClip flashlightOnClip;
+        [SerializeField] private AudioClip flashlightOffClip;
         [SerializeField] private AudioClip cameraShutterClip;
         [SerializeField] private AudioClip notebookWriteClip;
         [SerializeField] private AudioClip notebookOpenClip;
@@ -126,10 +128,12 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(_procFootstep, 0.35f);
         }
 
-        public void PlayFlashlightClick()
+        public void PlayFlashlightClick(bool turnedOn = true)
         {
             _sfxSource.pitch = 1f;
-            _sfxSource.PlayOneShot(flashlightClickClip != null ? flashlightClickClip : _procClick, 0.6f);
+            AudioClip clip = turnedOn ? flashlightOnClip : flashlightOffClip;
+            if (clip == null) clip = flashlightClickClip != null ? flashlightClickClip : _procClick;
+            _sfxSource.PlayOneShot(clip, 0.85f);
         }
 
         public void SetCameraShutterClip(AudioClip clip) => cameraShutterClip = clip;

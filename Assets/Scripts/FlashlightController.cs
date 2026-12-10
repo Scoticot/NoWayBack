@@ -61,7 +61,7 @@ namespace NoWayBack
             {
                 _isOn = !_isOn;
                 flashlight.enabled = _isOn;
-                ProceduralAudioManager.Instance?.PlayFlashlightClick();
+                ProceduralAudioManager.Instance?.PlayFlashlightClick(_isOn);
 
                 if (_isOn && !_firstToggleShown)
                 {

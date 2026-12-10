@@ -9880,6 +9880,8 @@ MonoBehaviour:
   ambientForestClip: {fileID: 0}
   footstepClip: {fileID: 8300000, guid: 24a07771a513fe943b88e64d9ebaa1b2, type: 3}
   flashlightClickClip: {fileID: 0}
+  flashlightOnClip: {fileID: 8300000, guid: aec07b8570e5cb642a0853fead1b7ddb, type: 3}
+  flashlightOffClip: {fileID: 8300000, guid: 20613d2f65aadda41b160cf02901442b, type: 3}
   cameraShutterClip: {fileID: 8300000, guid: 65eb2b144b16098459f0c78239083f17, type: 3}
   notebookWriteClip: {fileID: 0}
   notebookOpenClip: {fileID: 8300000, guid: a4c73b16bc2f52c4e835033838d91b44, type: 3}
@@ -47727,7 +47729,6 @@ MonoBehaviour:
   hiddenSpiritObject: {fileID: 0}
   cameraOnlySpiritToVanish: {fileID: 2088229592}
   markerRadius: 12
-  markerInterval: 4.5
 --- !u!4 &1099492707
 Transform:
   m_ObjectHideFlags: 0
@@ -81224,6 +81225,7 @@ MonoBehaviour:
   innerSpotAngle: 28
   normalColor: {r: 1, g: 0.96, b: 0.88, a: 1}
   madnessColor: {r: 1, g: 0.45, b: 0.38, a: 1}
+  spiritColdColor: {r: 0.84, g: 0.91, b: 1, a: 1}
 --- !u!108 &1852511522
 Light:
   m_ObjectHideFlags: 0
