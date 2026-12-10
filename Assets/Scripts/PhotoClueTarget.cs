@@ -23,16 +23,14 @@ namespace NoWayBack
         [SerializeField] private GameObject hiddenSpiritObject;
         [SerializeField] private GameObject cameraOnlySpiritToVanish;
 
-        [Header("Audio Marker")]
-        [SerializeField] private float markerRadius = 11f;
-        [SerializeField] private float markerInterval = 4.5f;
+        [Header("Proximity Interference (Flashlight Flicker)")]
+        [SerializeField] private float markerRadius = 12f;
 
         public bool AlreadyPhotographed { get; private set; }
         public bool ShowAccidentGlitch => showAccidentGlitch;
         public bool TearsPhotoAndTriggersMadness => tearsPhotoAndTriggersMadness;
 
         private Transform _player;
-        private float _markerTimer;
         private bool _markerHintShown;
 
         public void Configure(
@@ -69,18 +67,22 @@ namespace NoWayBack
             float dist = Vector3.Distance(_player.position, transform.position);
             if (dist <= markerRadius)
             {
-                _markerTimer -= Time.deltaTime;
-                if (_markerTimer <= 0f)
+                bool hasSpirit = cameraOnlySpiritToVanish != null || hiddenSpiritObject != null || gameObject.layer == 31;
+                if (hasSpirit)
                 {
-                    _markerTimer = markerInterval;
-                    float vol = Mathf.Lerp(0.45f, 0.12f, dist / markerRadius);
-                    ProceduralAudioManager.Instance?.PlayClueMarkerPing(vol);
+                    // Smoothly ramp slow flashlight flicker as Daniel approaches the spirit
+                    float proximity01 = Mathf.Clamp01(1f - Mathf.InverseLerp(2.5f, markerRadius, dist));
+                    FlashlightController.Instance?.ReportSpiritProximity(proximity01);
+                }
 
-                    if (!_markerHintShown && dist <= markerRadius * 0.7f)
-                    {
-                        _markerHintShown = true;
-                        SubtitleUI.Instance?.Show("Здесь что-то есть. Надо достать фотоаппарат [ПКМ / Q].", 3.5f);
-                    }
+                if (!_markerHintShown && dist <= markerRadius * 0.65f)
+                {
+                    _markerHintShown = true;
+                    SubtitleUI.Instance?.Show(
+                        hasSpirit
+                            ? "Фонарик барахлит... Здесь что-то есть. Надо проверить через фотоаппарат [Q / ПКМ]."
+                            : "Здесь что-то важное. Надо достать фотоаппарат [Q / ПКМ].",
+                        4.0f);
                 }
             }
         }
