@@ -18,6 +18,9 @@ namespace NoWayBack
 
         [Header("Scene References")]
         [SerializeField] private Transform pickupRoot;
+        [SerializeField] private Transform[] wheels;
+        [SerializeField] private float wheelRadius = 0.39f;
+        [SerializeField] private Vector3 wheelSpinAxis = Vector3.right;
         [SerializeField] private Transform roadContainer;
         [SerializeField] private Transform guardrailContainer;
         [SerializeField] private Transform polesContainer;
@@ -116,6 +119,17 @@ namespace NoWayBack
             ScrollList(_railItems, driveSpeed * dt, _railSpan, maxScrollX);
             ScrollList(_poleItems, driveSpeed * dt, _poleSpan, maxScrollX);
             ScrollList(_treeItems, driveSpeed * dt, _treeSpan, maxScrollX);
+
+            // Physically accurate wheel spin synchronized with road speed (omega = v / R, zero slip!)
+            if (wheels != null && wheels.Length > 0 && wheelRadius > 0.05f)
+            {
+                float spinDeg = (driveSpeed / wheelRadius) * Mathf.Rad2Deg * dt;
+                for (int i = 0; i < wheels.Length; i++)
+                {
+                    if (wheels[i] != null)
+                        wheels[i].Rotate(wheelSpinAxis, spinDeg, Space.Self);
+                }
+            }
 
             // Subtle realistic road bumps & suspension roll on the pickup
             if (pickupRoot != null)
