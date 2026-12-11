@@ -78,6 +78,8 @@ namespace NoWayBack
 
             if (Application.CanStreamedLevelBeLoaded(nextSceneName))
             {
+                PlayerPrefs.SetString(MainMenuController.SavedScenePrefKey, nextSceneName);
+                PlayerPrefs.Save();
                 SceneManager.LoadScene(nextSceneName);
             }
             else

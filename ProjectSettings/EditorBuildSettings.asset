@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MainMenu.unity
+    guid: 0fcfef3167e85fa4383bee029db0bc47
   - enabled: 1
     path: Assets/Scenes/ForestLocation.unity
     guid: 781778bdb7364684293ff53e2a663fba

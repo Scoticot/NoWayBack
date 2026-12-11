@@ -47,6 +47,9 @@ namespace NoWayBack
                 cameraPivot = Camera.main.transform;
             _currentEyeY = standingEyeY;
 
+            mouseSensitivity = PlayerPrefs.GetFloat(MainMenuController.MouseSensPrefKey, mouseSensitivity);
+            AudioListener.volume = PlayerPrefs.GetFloat(MainMenuController.MasterVolumePrefKey, 0.85f);
+
             LockCursor(true);
         }
 
