@@ -8,16 +8,19 @@ namespace NoWayBack
 {
     /// <summary>
     /// 3D Open Leather Notebook with 5 left bookmark tabs, curved double-page spread,
-    /// bottom-right page arrows (◀ 1 / N ▶), green-highlighted story clues, photos & Kholat map.
+    /// bottom-right page arrows (◀ 1 / N ▶), green-highlighted story clues, photos & unlockable Forester Map.
     /// </summary>
     public class NotebookUI : MonoBehaviour
     {
         public static NotebookUI Instance { get; private set; }
+        public const string HasMapPrefKey = "NWB_HasForesterMap";
 
         public struct NoteEntry
         {
             public string Title;
             public string Body;
+            public string RightHeader;
+            public string RightBody;
         }
 
         public struct PhotoEntry
@@ -39,7 +42,7 @@ namespace NoWayBack
         [SerializeField] private Material tabIdleMat;
 
         [Header("World-Space Spread UI")]
-        [SerializeField] private GameObject panelRoot; // Close button overlay or legacy fallback
+        [SerializeField] private GameObject panelRoot;
         [SerializeField] private GameObject worldCanvasRoot;
         [SerializeField] private TextMeshProUGUI leftHeaderText;
         [SerializeField] private TextMeshProUGUI leftBodyText;
@@ -49,6 +52,8 @@ namespace NoWayBack
         [SerializeField] private RawImage photoDisplay;
         [SerializeField] private GameObject tornOverlay;
         [SerializeField] private GameObject mapRoot;
+        [SerializeField] private RawImage mapDisplay;
+        [SerializeField] private Texture2D foresterMapTexture;
         [SerializeField] private Button prevPageBtn;
         [SerializeField] private Button nextPageBtn;
         [SerializeField] private Button closeBtn;
@@ -56,7 +61,7 @@ namespace NoWayBack
 
         private readonly List<NoteEntry> _notes = new List<NoteEntry>();
         private readonly List<PhotoEntry> _photos = new List<PhotoEntry>();
-        private bool _hasMap = true;
+        private bool _hasMap;
         private bool _isOpen;
         // 0 = Справочник, 1 = Заметки, 2 = Фотоулики, 3 = Карта, 4 = Управление
         private int _currentTab;
@@ -66,10 +71,14 @@ namespace NoWayBack
         private PlayerController _player;
         private Vector3[] _tabBaseLocalPos;
 
+        public bool HasMap => _hasMap;
+        public static bool HasForesterMapSaved() => PlayerPrefs.GetInt(HasMapPrefKey, 0) == 1;
+
         private void Awake()
         {
             Instance = this;
             _player = FindAnyObjectByType<PlayerController>();
+            _hasMap = HasForesterMapSaved();
 
             if (tab3DRenderers != null && tab3DRenderers.Length > 0)
             {
@@ -121,7 +130,6 @@ namespace NoWayBack
             }
         }
 
-        // Kept compatible with older scene builders (VerticalSliceSceneBuilder / ForestLocationBuilder)
         public void BindUI(
             GameObject root,
             TextMeshProUGUI header,
@@ -155,12 +163,50 @@ namespace NoWayBack
             if (panelRoot != null) panelRoot.SetActive(false);
         }
 
-        public void GiveMap() => _hasMap = true;
+        public void GiveMap()
+        {
+            _hasMap = true;
+            PlayerPrefs.SetInt(HasMapPrefKey, 1);
+            PlayerPrefs.Save();
+            if (_isOpen && _currentTab == 3) RefreshView();
+        }
 
         public void AddNote(string title, string body)
         {
-            _notes.Add(new NoteEntry { Title = title, Body = body });
-            if (_isOpen && _currentTab == 1) RefreshView();
+            AddNoteSpread(title, body, null, null, false);
+        }
+
+        public void AddNoteSpread(string title, string leftBody, string rightHeader, string rightBody, bool openImmediately)
+        {
+            _notes.Add(new NoteEntry
+            {
+                Title = title,
+                Body = leftBody,
+                RightHeader = rightHeader,
+                RightBody = rightBody
+            });
+
+            if (openImmediately)
+            {
+                ToggleNotebook(true, 1);
+                _pageIndex = _notes.Count - 1;
+                RefreshView();
+            }
+            else if (_isOpen && _currentTab == 1)
+            {
+                RefreshView();
+            }
+        }
+
+        public void OpenNoteByTitle(string title)
+        {
+            int idx = _notes.FindIndex(n => n.Title == title);
+            ToggleNotebook(true, 1);
+            if (idx >= 0)
+            {
+                _pageIndex = idx;
+                RefreshView();
+            }
         }
 
         public void AddPhoto(string title, string comment, Texture2D tex, bool isTorn)
@@ -171,7 +217,6 @@ namespace NoWayBack
 
         private void Update()
         {
-            // Animate 3D book raising/lowering smoothly in front of Main Camera
             if (book3DRoot != null)
             {
                 _openLerp = Mathf.MoveTowards(_openLerp, _isOpen ? 1f : 0f, Time.deltaTime * 6.5f);
@@ -190,7 +235,6 @@ namespace NoWayBack
             if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueOpen)
                 return;
 
-            // Tab or J toggles Notebook, M opens directly on Map tab (index 3)
             if (kb.tabKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame)
             {
                 ToggleNotebook(!_isOpen, _currentTab);
@@ -200,7 +244,11 @@ namespace NoWayBack
                 if (_isOpen && _currentTab == 3)
                     ToggleNotebook(false, 3);
                 else
+                {
+                    if (!_hasMap)
+                        SubtitleUI.Instance?.Show("У меня нет карты этих мест... Нужно найти ориентиры.", 3.0f);
                     ToggleNotebook(true, 3);
+                }
             }
             else if (_isOpen && kb.escapeKey.wasPressedThisFrame)
             {
@@ -248,11 +296,11 @@ namespace NoWayBack
         {
             switch (_currentTab)
             {
-                case 0: return 2; // Справочник (2 страницы)
+                case 0: return 2;
                 case 1: return Mathf.Max(1, _notes.Count);
                 case 2: return Mathf.Max(1, _photos.Count);
-                case 3: return 1; // Карта
-                case 4: return 1; // Управление
+                case 3: return 1;
+                case 4: return 1;
                 default: return 1;
             }
         }
@@ -270,7 +318,6 @@ namespace NoWayBack
 
                 if (_tabBaseLocalPos != null && i < _tabBaseLocalPos.Length)
                 {
-                    // Stick active tab slightly further out to the left
                     Vector3 basePos = _tabBaseLocalPos[i];
                     r.transform.localPosition = basePos + (active ? new Vector3(0.010f, 0f, 0f) : Vector3.zero);
                 }
@@ -283,10 +330,11 @@ namespace NoWayBack
             if (photoDisplay != null) photoDisplay.gameObject.SetActive(false);
             if (tornOverlay != null) tornOverlay.SetActive(false);
             if (mapRoot != null) mapRoot.SetActive(false);
+            if (mapDisplay != null) mapDisplay.gameObject.SetActive(false);
 
             string lHead = "", lBody = "", rHead = "", rBody = "";
 
-            if (_currentTab == 0) // СПРАВОЧНИК (2 страницы, как на референсе!)
+            if (_currentTab == 0) // СПРАВОЧНИК
             {
                 if (_pageIndex == 0)
                 {
@@ -299,9 +347,9 @@ namespace NoWayBack
                             "- Ведение записей в дневнике";
 
                     rHead = "Советы:";
-                    rBody = "- Следите за окружением\n" +
-                            "- Используйте бумажную карту\n" +
-                            "- Прислушивайтесь к странным звукам рядом с уликами\n" +
+                    rBody = "- Держитесь лесной тропы\n" +
+                            "- Если фонарик начинает мерцать — проверьте место через фотоаппарат\n" +
+                            "- Ищите карту и записи местных\n" +
                             "- <mark=#4CAF5055>Важные цели выделены зелёным маркером</mark>";
                 }
                 else
@@ -322,10 +370,10 @@ namespace NoWayBack
                 {
                     lHead = "Заметки";
                     lBody = "Пока новых записей нет.\n\n" +
-                            "<mark=#4CAF5055>Пройдите вперёд по тропе и осмотрите окружение через фотоаппарат [ПКМ / Q].</mark>";
+                            "<mark=#4CAF5055>Держитесь лесной тропы и осматривайте подозрительные места через фотоаппарат [Q / ПКМ].</mark>";
                     rHead = "Дэниел Холлис";
                     rBody = "Редакция дала мне последний шанс — нужен громкий материал о пропажах в Чёрном Логу.\n\n" +
-                            "За спиной остался закрытый шлагбаум. Путь только вперёд.";
+                            "Карты этих мест у меня нет, но впереди должна быть хижина местного лесника.";
                 }
                 else
                 {
@@ -333,9 +381,17 @@ namespace NoWayBack
                     var n = _notes[_pageIndex];
                     lHead = n.Title;
                     lBody = n.Body;
-                    rHead = "Пометки на полях";
-                    rBody = $"Всего записей: {_notes.Count}\n\n" +
-                            "Листайте страницы стрелками внизу, чтобы перечитать прошлые зацепки.";
+                    if (!string.IsNullOrEmpty(n.RightBody))
+                    {
+                        rHead = string.IsNullOrEmpty(n.RightHeader) ? "Продолжение" : n.RightHeader;
+                        rBody = n.RightBody;
+                    }
+                    else
+                    {
+                        rHead = "Пометки на полях";
+                        rBody = $"Всего записей: {_notes.Count}\n\n" +
+                                "Листайте страницы стрелками внизу, чтобы перечитать прошлые зацепки.";
+                    }
                 }
             }
             else if (_currentTab == 2) // ФОТОУЛИКИ
@@ -344,7 +400,7 @@ namespace NoWayBack
                 {
                     lHead = "Фотоулики";
                     lBody = "Здесь будут вклеены сделанные вами фотографии.\n\n" +
-                            "Поднимите камеру [ПКМ / Q] и нажмите [ЛКМ], когда увидите в экранчике нечто важное.";
+                            "Поднимите камеру [Q / ПКМ] и нажмите [ЛКМ], когда увидите в экранчике нечто важное.";
                     rHead = "Плёнка";
                     rBody = "Снимков пока нет.\n\nИщите аномалии и следы вдоль лесной тропы.";
                 }
@@ -364,24 +420,36 @@ namespace NoWayBack
                     if (tornOverlay != null) tornOverlay.SetActive(p.IsTorn);
                 }
             }
-            else if (_currentTab == 3) // КАРТА (Kholat style)
+            else if (_currentTab == 3) // КАРТА ЛЕСНИКА (Kholat style — locked until picked up in cabin!)
             {
-                lHead = "Карта местности";
                 if (!_hasMap)
                 {
-                    lBody = "У вас пока нет карты местности.";
-                    rHead = "";
-                    rBody = "";
+                    lHead = "Карты нет";
+                    lBody = "У меня нет карты этих мест.\n\n" +
+                            "В ночном лесу легко заблудиться — нужно держаться тропы и найти кого-то из местных, кто знает дорогу.";
+                    rHead = "Ориентиры";
+                    rBody = "<mark=#4CAF5055>Идите вперёд по узкой лесной тропе. Если удастся найти хижину лесника, там наверняка есть карта участка.</mark>";
                 }
                 else
                 {
-                    lBody = "Урочище Чёрный Лог.\nОнлайн-метки игрока нет — ориентируйтесь по тропам и обведённым постройкам.";
-                    rHead = "Обозначения:";
-                    rBody = "[x] Шлагбаум / Опушка (Старт)\n" +
-                            "(O) Сторожевая вышка\n" +
-                            "(O) Дом лесничего (Восток)\n" +
-                            "(O) Овраг (Север, конец тропы)";
-                    if (mapRoot != null) mapRoot.SetActive(true);
+                    lHead = "Карта лесника";
+                    rHead = "Маршрут к вышке";
+                    rBody = "Онлайн-метки нет — ориентируйтесь по тропам и пометкам лесника.\n\n" +
+                            "[x] Хижина лесника\n" +
+                            "(O) <mark=#4CAF5055>Сторожевая вышка — там дежурит его знакомый, у него есть связь.</mark>\n\n" +
+                            "<i>Приписка на полях:\n«Если начнётся чертовщина — иди по старой северной тропе прямо к вышке.»</i>";
+
+                    if (mapDisplay != null && foresterMapTexture != null)
+                    {
+                        lBody = "";
+                        mapDisplay.texture = foresterMapTexture;
+                        mapDisplay.gameObject.SetActive(true);
+                    }
+                    else if (mapRoot != null)
+                    {
+                        lBody = "Чёрный Лог. Маршрут от хижины лесника на север — к его знакомому на сторожевой вышке.";
+                        mapRoot.SetActive(true);
+                    }
                 }
             }
             else // УПРАВЛЕНИЕ

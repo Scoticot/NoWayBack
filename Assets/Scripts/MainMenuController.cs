@@ -188,6 +188,7 @@ namespace NoWayBack
                 case 1: // НОВАЯ ИГРА
                 {
                     PlayerPrefs.SetString(SavedScenePrefKey, firstGameScene);
+                    PlayerPrefs.DeleteKey(NotebookUI.HasMapPrefKey);
                     PlayerPrefs.Save();
                     StartCoroutine(LoadSceneRoutine(firstGameScene));
                     break;
