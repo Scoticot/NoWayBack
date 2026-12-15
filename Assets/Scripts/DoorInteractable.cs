@@ -13,6 +13,9 @@ namespace NoWayBack
         private Quaternion _closedRot;
         private Quaternion _openRot;
 
+        public bool IsOpen => _isOpen;
+        public event System.Action<bool> OnDoorToggled;
+
         public string InteractionPrompt => isEndingDoor
             ? "Войти в дверь"
             : (_isOpen ? "Закрыть дверь" : "Открыть дверь");
@@ -40,6 +43,7 @@ namespace NoWayBack
 
             _isOpen = !_isOpen;
             ProceduralAudioManager.Instance?.PlayDoorCreak();
+            OnDoorToggled?.Invoke(_isOpen);
         }
 
         private void Update()

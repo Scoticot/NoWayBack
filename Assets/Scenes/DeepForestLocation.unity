@@ -4799,6 +4799,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2839347167130294011, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5592531818256023685, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7043803953453690923, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Name
       value: Fire_Watchtower
@@ -4850,6 +4858,9 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 757670761}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7043803953453690923, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2002700337}
     - targetCorrespondingSourceObject: {fileID: 8861087911381650644, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 43613478}
@@ -4999,6 +5010,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!108 &43613484 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 5592531818256023685, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+  m_PrefabInstance: {fileID: 43613470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &46957413
 GameObject:
   m_ObjectHideFlags: 0
@@ -61929,6 +61945,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 587870460}
   m_Mesh: {fileID: 286567051114457034, guid: ba3443953c3765a4aadd3b38e3d3abd1, type: 3}
+--- !u!108 &587978906 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 2839347167130294011, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+  m_PrefabInstance: {fileID: 43613470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &589380878
 GameObject:
   m_ObjectHideFlags: 0
@@ -79250,19 +79271,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.28
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.005001
+      value: 10.005
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.42
+      value: 0.22
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.94551855
+      value: 0.9702957
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalRotation.x
@@ -79270,7 +79291,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.32556814
+      value: 0.2419219
       objectReference: {fileID: 0}
     - target: {fileID: 4584961043933037788, guid: 401bca0dfe9450a4fb98653db9c1bbad, type: 3}
       propertyPath: m_LocalRotation.z
@@ -108369,6 +108390,17 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1039968706}
   m_Mesh: {fileID: 6063480045051369339, guid: d70be8722e1d2a2428470e81182fa3ff, type: 3}
+--- !u!114 &1042355856 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 235482277742468419, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+  m_PrefabInstance: {fileID: 43613470}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b916febd398751458b126da14ad942c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.DoorInteractable
 --- !u!1 &1043226899
 GameObject:
   m_ObjectHideFlags: 0
@@ -112357,6 +112389,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1083527303}
   m_Mesh: {fileID: 929857339483762548, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+--- !u!23 &1084490532 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8706314942071772381, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+  m_PrefabInstance: {fileID: 43613470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1086262797
 GameObject:
   m_ObjectHideFlags: 0
@@ -154414,6 +154451,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1503779541}
   m_Mesh: {fileID: 6891781199749914251, guid: b10c195a841d6734198b3f25dc342f99, type: 3}
+--- !u!1 &1505181333 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7043803953453690923, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+  m_PrefabInstance: {fileID: 43613470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1505184210
 GameObject:
   m_ObjectHideFlags: 0
@@ -165392,6 +165434,7 @@ MonoBehaviour:
   ambulanceSirenClip: {fileID: 0}
   cluePingClip: {fileID: 0}
   heartMonitorClip: {fileID: 0}
+  horrorStingerClip: {fileID: 0}
 --- !u!4 &1609219616
 Transform:
   m_ObjectHideFlags: 0
@@ -207365,6 +207408,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8370721783028818450, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
   m_PrefabInstance: {fileID: 43613470}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2002700337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505181333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e49c6489041f08e43a8573e85ed80e2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.WatchtowerCorpseRevealEvent
+  watchtowerDoor: {fileID: 1042355856}
+  interiorLights:
+  - {fileID: 43613484}
+  - {fileID: 587978906}
+  watchtowerStructureRenderer: {fileID: 1084490532}
+  globalVolume: {fileID: 768388517}
+  redVignetteColor: {r: 0.58, g: 0.015, b: 0.015, a: 1}
+  redVignetteIntensity: 0.56
+  redVignetteSmoothness: 0.58
+  vignetteFadeDuration: 0.9
+  pulseAmplitude: 0.03
+  pulseSpeed: 1.65
+  frightenedLines:
+  - "\u0413\u043E\u0441\u043F\u043E\u0434\u0438... \u0427\u0422\u041E \u042D\u0422\u041E?! \u041D\u0435\u0442, \u043D\u0435\u0442, \u043D\u0435\u0442..."
+  - "\u0415\u0433\u043E \u0431\u0443\u043A\u0432\u0430\u043B\u044C\u043D\u043E \u0440\u0430\u0441\u0442\u0435\u0440\u0437\u0430\u043B\u0438... \u043F\u0440\u044F\u043C\u043E \u0437\u0434\u0435\u0441\u044C, \u043D\u0430 \u0432\u044B\u0448\u043A\u0435..."
+  - "\u041A\u0442\u043E-\u0442\u043E \u0432\u0441\u0451 \u0435\u0449\u0451 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0432 \u044D\u0442\u043E\u043C \u043B\u0435\u0441\u0443... \u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u043E \u0432\u044B\u0431\u0438\u0440\u0430\u0442\u044C\u0441\u044F \u043E\u0442\u0441\u044E\u0434\u0430!"
+  lineDurations:
+  - 2.8
+  - 3.6
+  - 4.2
 --- !u!1 &2004122169
 GameObject:
   m_ObjectHideFlags: 0

@@ -25,6 +25,7 @@ namespace NoWayBack
         [SerializeField] private AudioClip ambulanceSirenClip;
         [SerializeField] private AudioClip cluePingClip;
         [SerializeField] private AudioClip heartMonitorClip;
+        [SerializeField] private AudioClip horrorStingerClip;
 
         private AudioSource _sfxSource;
         private AudioSource _ambientSource;
@@ -44,6 +45,7 @@ namespace NoWayBack
         private AudioClip _procTypeForester;
         private AudioClip _procAmbient;
         private AudioClip _procHeartBeep;
+        private AudioClip _procHorrorStinger;
 
         private void Awake()
         {
@@ -202,6 +204,12 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(heartMonitorClip != null ? heartMonitorClip : _procHeartBeep, 0.65f);
         }
 
+        public void PlayHorrorStinger(float volume = 0.85f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(horrorStingerClip != null ? horrorStingerClip : _procHorrorStinger, volume);
+        }
+
         private void GenerateFallbacks()
         {
             _procFootstep = CreateNoiseClip("ProcFootstep", 0.09f, 120f, 0.7f);
@@ -217,6 +225,39 @@ namespace NoWayBack
             _procTypeForester = _procTypeDaniel;
             _procAmbient = CreateWindLoopClip("ProcWind", 4.0f);
             _procHeartBeep = CreateToneClip("ProcHeartBeep", 0.14f, 1050f, 1050f, false);
+            _procHorrorStinger = CreateHorrorStingerClip("ProcHorrorStinger", 1.8f);
+        }
+
+        private static AudioClip CreateHorrorStingerClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            float p1 = 0f, p2 = 0f, p3 = 0f;
+            var rng = new System.Random(1337);
+            float smoothNoise = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                // Deep ominous sub-bass impact + tense dissonant tritone swell
+                float hz1 = Mathf.Lerp(78f, 44f, t);
+                float hz2 = Mathf.Lerp(110f, 104f, t);
+                float hz3 = Mathf.Lerp(155.5f, 146f, t); // dissonant minor/tritone tension
+                p1 += 2f * Mathf.PI * hz1 / sr;
+                p2 += 2f * Mathf.PI * hz2 / sr;
+                p3 += 2f * Mathf.PI * hz3 / sr;
+
+                float attack = Mathf.Clamp01(t / 0.03f);
+                float decay = Mathf.Pow(1f - t, 1.45f);
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                smoothNoise = Mathf.Lerp(smoothNoise, raw, 0.08f);
+
+                float sig = Mathf.Sin(p1) * 0.55f + Mathf.Sin(p2) * 0.28f + Mathf.Sin(p3) * 0.22f + smoothNoise * 0.18f;
+                data[i] = Mathf.Clamp(sig * attack * decay * 0.85f, -0.95f, 0.95f);
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip CreateToneClip(string name, float duration, float startHz, float endHz, bool sharp)
