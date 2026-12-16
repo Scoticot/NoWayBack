@@ -163675,8 +163675,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.SilentHillDriftingFog
   groundFogMaterial: {fileID: 2100000, guid: 1765c863c347d6340abd44870b120b2b, type: 2}
   midFogMaterial: {fileID: 2100000, guid: fa5c68d25cfd220458cec84a0ae44de2, type: 2}
-  groundCloudCount: 64
-  midCloudCount: 44
+  groundCloudCount: 78
+  midCloudCount: 52
   fieldRadius: 54
   groundWindVelocity: {x: 1.45, y: -0.75}
   midWindVelocity: {x: 2.15, y: -1.1}

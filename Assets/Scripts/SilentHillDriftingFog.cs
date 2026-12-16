@@ -166,30 +166,30 @@ namespace NoWayBack
             var rng = new System.Random(1999);
             float diameter = fieldRadius * 2f;
 
-            // Layer 1: Low ground-hugging rolling mist banks at independent world-space positions & varied orientations
+            // Layer 1: Low ground-hugging puffy rolling mist clouds at independent world-space positions & varied orientations
             Material gMat = groundFogMaterial != null ? groundFogMaterial : midFogMaterial;
             for (int i = 0; i < groundCloudCount; i++)
             {
                 float wx = startCenter.x + ((float)rng.NextDouble() - 0.5f) * diameter;
                 float wz = startCenter.z + ((float)rng.NextDouble() - 0.5f) * diameter;
-                float sx = 12.0f + (float)rng.NextDouble() * 9.0f;
-                float sy = 3.4f + (float)rng.NextDouble() * 2.8f;
-                float h = 1.0f + (float)rng.NextDouble() * 1.4f;
-                // Spread world yaws evenly across 0..180° (0, 30, 60, 90, 120, 150 + jitter) so every viewing angle sees thick volumetric mist!
+                // Chunkier, rounder cloud puff proportions (instead of flat wide strips)
+                float sx = 8.5f + (float)rng.NextDouble() * 6.5f;
+                float sy = 4.2f + (float)rng.NextDouble() * 3.0f;
+                float h = 1.2f + (float)rng.NextDouble() * 1.4f;
                 float yaw = ((i % 6) * 30f) + (float)(rng.NextDouble() * 24.0 - 12.0);
                 CreateCloud($"SH_GroundMist_{i:00}", gMat, _seededQuadMeshes[i % _seededQuadMeshes.Count],
                     new Vector2(wx, wz), yaw, h, sx, sy, 0.78f + (float)rng.NextDouble() * 0.45f, (float)rng.NextDouble() * 6.28f, true);
             }
 
-            // Layer 2: Mid-height drifting volumetric mist banks weaving through pine trunks
+            // Layer 2: Mid-height billowing cloud banks weaving through pine trunks
             Material mMat = midFogMaterial != null ? midFogMaterial : groundFogMaterial;
             for (int i = 0; i < midCloudCount; i++)
             {
                 float wx = startCenter.x + ((float)rng.NextDouble() - 0.5f) * diameter;
                 float wz = startCenter.z + ((float)rng.NextDouble() - 0.5f) * diameter;
-                float sx = 15.0f + (float)rng.NextDouble() * 10.0f;
-                float sy = 4.8f + (float)rng.NextDouble() * 3.4f;
-                float h = 2.0f + (float)rng.NextDouble() * 2.8f;
+                float sx = 10.5f + (float)rng.NextDouble() * 7.5f;
+                float sy = 5.4f + (float)rng.NextDouble() * 3.8f;
+                float h = 2.4f + (float)rng.NextDouble() * 2.8f;
                 float yaw = ((i % 6) * 30f + 15f) + (float)(rng.NextDouble() * 24.0 - 12.0);
                 CreateCloud($"SH_MidMist_{i:00}", mMat, _seededQuadMeshes[(i + 5) % _seededQuadMeshes.Count],
                     new Vector2(wx, wz), yaw, h, sx, sy, 0.76f + (float)rng.NextDouble() * 0.50f, (float)rng.NextDouble() * 6.28f, false);

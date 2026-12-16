@@ -29,18 +29,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DepthFade: 2.4
+    - _CloudSoftness: 0.5
+    - _CloudThreshold: 0.19
+    - _DepthFade: 1.6
     - _FarFadeEnd: 49
     - _FarFadeStart: 32
-    - _FlashlightScatter: 0.38
-    - _NearFadeEnd: 4.8
+    - _FlashlightScatter: 0.45
+    - _NearFadeEnd: 4.6
     - _NearFadeStart: 1.6
     - _NoiseContrast: 1.14
-    - _VerticalSoftness: 0.48
+    - _VerticalSoftness: 0.35
     m_Colors:
-    - _FlashlightTint: {r: 0.86, g: 0.82, b: 0.74, a: 1}
-    - _FogColor: {r: 0.135, g: 0.15, b: 0.172, a: 0.28}
-    - _ScrollSpeed1: {r: 0.042, g: 0.01, b: 0.9, a: 0}
-    - _ScrollSpeed2: {r: -0.028, g: 0.018, b: 1.35, a: 0}
+    - _CloudShadowColor: {r: 0.045, g: 0.052, b: 0.065, a: 1}
+    - _FlashlightTint: {r: 0.9, g: 0.85, b: 0.76, a: 1}
+    - _FogColor: {r: 0.155, g: 0.17, b: 0.192, a: 0.4}
+    - _ScrollSpeed1: {r: 0.036, g: 0.009, b: 1.05, a: 0}
+    - _ScrollSpeed2: {r: -0.024, g: 0.015, b: 1.65, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
