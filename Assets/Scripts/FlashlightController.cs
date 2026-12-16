@@ -8,10 +8,10 @@ namespace NoWayBack
         public static FlashlightController Instance { get; private set; }
 
         [SerializeField] private Light flashlight;
-        [SerializeField] private float baseIntensity = 16.0f;
-        [SerializeField] private float spotRange = 38f;
-        [SerializeField] private float spotAngle = 58f;
-        [SerializeField] private float innerSpotAngle = 28f;
+        [SerializeField] private float baseIntensity = 58.0f;
+        [SerializeField] private float spotRange = 58f;
+        [SerializeField] private float spotAngle = 70f;
+        [SerializeField] private float innerSpotAngle = 34f;
         [SerializeField] private Color normalColor = new Color(1f, 0.96f, 0.88f);
         [SerializeField] private Color madnessColor = new Color(1f, 0.45f, 0.38f);
         [SerializeField] private Color spiritColdColor = new Color(0.84f, 0.91f, 1f);
@@ -66,7 +66,7 @@ namespace NoWayBack
                 if (_isOn && !_firstToggleShown)
                 {
                     _firstToggleShown = true;
-                    SubtitleUI.Instance?.Show("Фонарик работает, но луч еле пробивает темноту.", 3.5f);
+                    SubtitleUI.Instance?.Show("Без фонарика в этой темноте вообще ничего не видно.", 3.5f);
                 }
             }
         }

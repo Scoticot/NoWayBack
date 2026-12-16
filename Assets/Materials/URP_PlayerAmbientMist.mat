@@ -34,7 +34,9 @@ Material:
   m_CustomRenderQueue: 3000
   stringTagMap:
     RenderType: Transparent
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - DepthOnly
+  - SHADOWCASTER
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -68,7 +70,7 @@ Material:
     - _DistortionStrength: 1
     - _DistortionStrengthScaled: 0.1
     - _DstBlend: 10
-    - _DstBlendAlpha: 0
+    - _DstBlendAlpha: 10
     - _FlipbookBlending: 0
     - _FlipbookMode: 0
     - _LightScatter: 0.42
@@ -88,10 +90,10 @@ Material:
     - _SwirlSpeed: 0.15
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.16, g: 0.175, b: 0.19, a: 0.22}
+    - _BaseColor: {r: 0.03, g: 0.036, b: 0.048, a: 0.22}
     - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
-    - _CameraFadeParams: {r: 0, g: 0, b: 0, a: 0}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _CameraFadeParams: {r: 0, g: Infinity, b: 0, a: 0}
+    - _Color: {r: 0.03, g: 0.036, b: 0.047999978, a: 0.22}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _MistColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
     - _MistColorDark: {r: 0.085, g: 0.092, b: 0.094, a: 1}

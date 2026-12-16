@@ -15,12 +15,12 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.115, g: 0.125, b: 0.155, a: 1}
+  m_FogColor: {r: 0.02, g: 0.024, b: 0.034, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.03
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.065, g: 0.078, b: 0.115, a: 1}
+  m_AmbientSkyColor: {r: 0.01, g: 0.013, b: 0.021, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.12
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 1341118972}
   m_UseRadianceAmbientProbe: 0
@@ -15108,10 +15108,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.FlashlightController
   flashlight: {fileID: 0}
-  baseIntensity: 16
-  spotRange: 38
-  spotAngle: 58
-  innerSpotAngle: 28
+  baseIntensity: 58
+  spotRange: 58
+  spotAngle: 70
+  innerSpotAngle: 34
   normalColor: {r: 1, g: 0.96, b: 0.88, a: 1}
   madnessColor: {r: 1, g: 0.45, b: 0.38, a: 1}
   spiritColdColor: {r: 0.84, g: 0.91, b: 1, a: 1}
@@ -15125,11 +15125,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 16
-  m_Range: 38
-  m_SpotAngle: 58
-  m_InnerSpotAngle: 28
+  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
+  m_Intensity: 58
+  m_Range: 58
+  m_SpotAngle: 70
+  m_InnerSpotAngle: 34
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 2
@@ -138186,8 +138186,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 0.62, g: 0.7, b: 0.94, a: 1}
-  m_Intensity: 0.42
+  m_Color: {r: 0.36, g: 0.46, b: 0.7, a: 1}
+  m_Intensity: 0.05
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -207425,13 +207425,14 @@ MonoBehaviour:
   - {fileID: 43613484}
   - {fileID: 587978906}
   watchtowerStructureRenderer: {fileID: 1084490532}
-  globalVolume: {fileID: 768388517}
+  corpseTarget: {fileID: 757670761}
   redVignetteColor: {r: 0.58, g: 0.015, b: 0.015, a: 1}
-  redVignetteIntensity: 0.56
-  redVignetteSmoothness: 0.58
+  redVignetteIntensity: 0.45
+  redVignetteSmoothness: 0.55
   vignetteFadeDuration: 0.9
-  pulseAmplitude: 0.03
+  pulseAmplitude: 0.024
   pulseSpeed: 1.65
+  maxSightDistance: 8.5
   frightenedLines:
   - "\u0413\u043E\u0441\u043F\u043E\u0434\u0438... \u0427\u0422\u041E \u042D\u0422\u041E?! \u041D\u0435\u0442, \u043D\u0435\u0442, \u043D\u0435\u0442..."
   - "\u0415\u0433\u043E \u0431\u0443\u043A\u0432\u0430\u043B\u044C\u043D\u043E \u0440\u0430\u0441\u0442\u0435\u0440\u0437\u0430\u043B\u0438... \u043F\u0440\u044F\u043C\u043E \u0437\u0434\u0435\u0441\u044C, \u043D\u0430 \u0432\u044B\u0448\u043A\u0435..."

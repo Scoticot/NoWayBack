@@ -15,12 +15,12 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.115, g: 0.122, b: 0.12, a: 1}
+  m_FogColor: {r: 0.024, g: 0.028, b: 0.036, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.036
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.045, g: 0.06, b: 0.095, a: 1}
+  m_AmbientSkyColor: {r: 0.011, g: 0.014, b: 0.022, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.12
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
@@ -24303,6 +24303,7 @@ MonoBehaviour:
   ambulanceSirenClip: {fileID: 0}
   cluePingClip: {fileID: 0}
   heartMonitorClip: {fileID: 0}
+  horrorStingerClip: {fileID: 0}
 --- !u!4 &202179318
 Transform:
   m_ObjectHideFlags: 0
@@ -180653,8 +180654,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 0.45, g: 0.56, b: 0.82, a: 1}
-  m_Intensity: 0.24
+  m_Color: {r: 0.38, g: 0.48, b: 0.72, a: 1}
+  m_Intensity: 0.055
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -204592,10 +204593,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.FlashlightController
   flashlight: {fileID: 0}
-  baseIntensity: 16
-  spotRange: 38
-  spotAngle: 58
-  innerSpotAngle: 28
+  baseIntensity: 58
+  spotRange: 58
+  spotAngle: 70
+  innerSpotAngle: 34
   normalColor: {r: 1, g: 0.96, b: 0.88, a: 1}
   madnessColor: {r: 1, g: 0.45, b: 0.38, a: 1}
   spiritColdColor: {r: 0.84, g: 0.91, b: 1, a: 1}
@@ -204609,11 +204610,11 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 16
-  m_Range: 38
-  m_SpotAngle: 58
-  m_InnerSpotAngle: 28
+  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
+  m_Intensity: 58
+  m_Range: 58
+  m_SpotAngle: 70
+  m_InnerSpotAngle: 34
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 2

@@ -7,11 +7,12 @@ namespace NoWayBack
 {
     /// <summary>
     /// Handles the watchtower horror reveal event:
-    /// - Interior lights inside the watchtower start completely OFF.
-    /// - When Daniel opens the watchtower door, the interior lights snap/flicker ON,
-    ///   illuminating the mauled body on the floor.
-    /// - A blood-red vignette fades in and NEVER disappears.
-    /// - Daniel reacts with frightened subtitles (no voice acting).
+    /// - Interior lights inside the watchtower start completely OFF, and there is NO vignette.
+    /// - When Daniel opens the watchtower door, the interior lights snap/flicker ON.
+    /// - Only once Daniel actually sees the mauled corpse on the floor:
+    ///   1) A blood-red vignette fades in via an isolated runtime-only Volume (never mutates project VolumeProfile assets)
+    ///      and stays permanently active.
+    ///   2) A horror stinger plays and Daniel reacts with frightened subtitles (no voice acting).
     /// </summary>
     public class WatchtowerCorpseRevealEvent : MonoBehaviour
     {
@@ -19,15 +20,18 @@ namespace NoWayBack
         [SerializeField] private DoorInteractable watchtowerDoor;
         [SerializeField] private Light[] interiorLights;
         [SerializeField] private Renderer watchtowerStructureRenderer;
-        [SerializeField] private Volume globalVolume;
+        [SerializeField] private Transform corpseTarget;
 
-        [Header("Persistent Red Vignette")]
+        [Header("Persistent Red Vignette (-20% intensity)")]
         [SerializeField] private Color redVignetteColor = new Color(0.58f, 0.015f, 0.015f, 1f);
-        [SerializeField] private float redVignetteIntensity = 0.56f;
-        [SerializeField] private float redVignetteSmoothness = 0.58f;
+        [SerializeField] private float redVignetteIntensity = 0.45f; // 20% lower than 0.56
+        [SerializeField] private float redVignetteSmoothness = 0.55f;
         [SerializeField] private float vignetteFadeDuration = 0.9f;
-        [SerializeField] private float pulseAmplitude = 0.03f;
+        [SerializeField] private float pulseAmplitude = 0.024f;
         [SerializeField] private float pulseSpeed = 1.65f;
+
+        [Header("Corpse Sight Detection")]
+        [SerializeField] private float maxSightDistance = 8.5f;
 
         [Header("Frightened Dialogue (Subtitles Only)")]
         [SerializeField] private string[] frightenedLines = new[]
@@ -38,15 +42,19 @@ namespace NoWayBack
         };
         [SerializeField] private float[] lineDurations = new[] { 2.8f, 3.6f, 4.2f };
 
-        public bool HasTriggered => _triggered;
+        public bool LightsTurnedOn => _lightsTriggered;
+        public bool HasSeenCorpse => _corpseSeen;
+        public float CurrentVignetteIntensity => (_vignetteActive && _vignette != null) ? _vignette.intensity.value : 0f;
+        public Color CurrentVignetteColor => (_vignetteActive && _vignette != null) ? _vignette.color.value : Color.clear;
 
-        private bool _triggered;
+        private bool _lightsTriggered;
+        private bool _corpseSeen;
         private float _vignetteBlend;
         private bool _vignetteActive;
+
+        private Volume _runtimeVolume;
+        private VolumeProfile _runtimeProfile;
         private Vignette _vignette;
-        private Color _initialVignetteColor = new Color(0.02f, 0.03f, 0.06f, 1f);
-        private float _initialVignetteIntensity = 0.36f;
-        private float _initialVignetteSmoothness = 0.45f;
 
         private Material _lampGlowMatInstance;
         private Color _origLampBaseColor = Color.white;
@@ -57,7 +65,7 @@ namespace NoWayBack
         {
             AutoResolveReferences();
             CacheAndTurnOffInteriorLights();
-            SetupRuntimeVolumeProfile();
+            CreateIsolatedRuntimeVignetteVolume();
         }
 
         private void OnEnable()
@@ -70,6 +78,12 @@ namespace NoWayBack
         {
             if (watchtowerDoor != null)
                 watchtowerDoor.OnDoorToggled -= HandleDoorToggled;
+        }
+
+        private void OnDestroy()
+        {
+            if (_runtimeProfile != null)
+                Destroy(_runtimeProfile);
         }
 
         private void AutoResolveReferences()
@@ -100,8 +114,16 @@ namespace NoWayBack
                 }
             }
 
-            if (globalVolume == null)
-                globalVolume = FindAnyObjectByType<Volume>();
+            if (corpseTarget == null)
+            {
+                Transform found = transform.Find("Watchtower_Corpse");
+                if (found == null)
+                {
+                    var go = GameObject.Find("Watchtower_Corpse");
+                    if (go != null) found = go.transform;
+                }
+                corpseTarget = found;
+            }
         }
 
         private void CacheAndTurnOffInteriorLights()
@@ -117,7 +139,6 @@ namespace NoWayBack
                 }
             }
 
-            // Instantiate renderer materials at runtime so we can darken the unlit lamp shade without touching the asset
             if (watchtowerStructureRenderer != null)
             {
                 var mats = watchtowerStructureRenderer.materials;
@@ -137,23 +158,28 @@ namespace NoWayBack
             }
         }
 
-        private void SetupRuntimeVolumeProfile()
+        private void CreateIsolatedRuntimeVignetteVolume()
         {
-            if (globalVolume == null) return;
-            // Clone sharedProfile at runtime so Play Mode edits never mutate the project VolumeProfile asset
-            if (globalVolume.sharedProfile != null)
-                globalVolume.profile = Instantiate(globalVolume.sharedProfile);
+            // Dedicated runtime-only global Volume with a brand-new in-memory VolumeProfile.
+            // Starts at weight = 0 (invisible) and NEVER touches ForestLocationVolume.asset on disk!
+            var volGo = new GameObject("WatchtowerRedVignette_RuntimeVolume");
+            volGo.transform.SetParent(transform, false);
+            _runtimeVolume = volGo.AddComponent<Volume>();
+            _runtimeVolume.isGlobal = true;
+            _runtimeVolume.priority = 50f;
+            _runtimeVolume.weight = 0f;
 
-            if (globalVolume.profile != null)
-            {
-                if (!globalVolume.profile.TryGet(out _vignette))
-                    _vignette = globalVolume.profile.Add<Vignette>(true);
+            _runtimeProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            _vignette = _runtimeProfile.Add<Vignette>(true);
+            _vignette.active = true;
+            _vignette.color.overrideState = true;
+            _vignette.color.value = redVignetteColor;
+            _vignette.intensity.overrideState = true;
+            _vignette.intensity.value = 0f;
+            _vignette.smoothness.overrideState = true;
+            _vignette.smoothness.value = redVignetteSmoothness;
 
-                _vignette.active = true;
-                _initialVignetteColor = _vignette.color.value;
-                _initialVignetteIntensity = _vignette.intensity.value;
-                _initialVignetteSmoothness = _vignette.smoothness.value;
-            }
+            _runtimeVolume.profile = _runtimeProfile;
         }
 
         private void SetInteriorLightsState(bool on, float intensityScale = 1f)
@@ -189,20 +215,14 @@ namespace NoWayBack
 
         private void HandleDoorToggled(bool isOpen)
         {
-            if (!isOpen || _triggered) return;
-            TriggerReveal();
+            if (!isOpen || _lightsTriggered) return;
+            _lightsTriggered = true;
+            StartCoroutine(LightsAndSightRoutine());
         }
 
-        public void TriggerReveal()
+        private IEnumerator LightsAndSightRoutine()
         {
-            if (_triggered) return;
-            _triggered = true;
-            StartCoroutine(RevealSequence());
-        }
-
-        private IEnumerator RevealSequence()
-        {
-            // Brief dramatic beat as the door begins swinging open into the dark cabin
+            // Brief beat as the door begins swinging open into the dark cabin
             yield return new WaitForSeconds(0.16f);
 
             // Electrical switch click + sudden light flicker ON
@@ -215,36 +235,82 @@ namespace NoWayBack
             yield return new WaitForSeconds(0.06f);
             SetInteriorLightsState(true, 1.0f);
 
-            // Horror shock stinger + lock permanent blood-red vignette ON
-            ProceduralAudioManager.Instance?.PlayHorrorStinger(0.88f);
+            // Wait until the player actually looks at / sees the mauled corpse on the watchtower floor!
+            while (!IsPlayerSeeingCorpse())
+                yield return null;
+
+            TriggerCorpseShock();
+        }
+
+        private bool IsPlayerSeeingCorpse()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return false;
+
+            Transform ct = corpseTarget != null ? corpseTarget : transform;
+            Vector3 center = corpseTarget != null
+                ? corpseTarget.position + Vector3.up * 0.20f
+                : transform.TransformPoint(new Vector3(0.50f, 10.20f, 0.22f));
+
+            float dist = Vector3.Distance(cam.transform.position, center);
+            if (dist > maxSightDistance) return false;
+
+            // Must be up on the watchtower platform level (not below the tower)
+            if (Mathf.Abs(cam.transform.position.y - center.y) > 3.2f) return false;
+
+            // Check 3 points across the body (head/shoulders, chest center, upper knees) so natural level gaze triggers immediately
+            Vector3 fwd = corpseTarget != null ? corpseTarget.forward : transform.forward;
+            Vector3[] samplePts = new[]
+            {
+                center,
+                center - fwd * 0.65f + Vector3.up * 0.08f, // head / shoulders
+                center + fwd * 0.55f + Vector3.up * 0.06f  // thighs / knees
+            };
+
+            for (int i = 0; i < samplePts.Length; i++)
+            {
+                Vector3 vp = cam.WorldToViewportPoint(samplePts[i]);
+                if (vp.z > 0.25f && vp.x >= 0.04f && vp.x <= 0.96f && vp.y >= -0.06f && vp.y <= 0.96f)
+                    return true;
+            }
+            return false;
+        }
+
+        private void TriggerCorpseShock()
+        {
+            if (_corpseSeen) return;
+            _corpseSeen = true;
             _vignetteActive = true;
 
-            // Update notebook with the grim discovery
+            ProceduralAudioManager.Instance?.PlayHorrorStinger(0.88f);
+
             NotebookUI.Instance?.AddNote(
                 "ЗАПИСЬ — НАБЛЮДАТЕЛЬНАЯ ВЫШКА",
                 "Свет внутри вспыхнул сам, стоило мне открыть дверь. На полу лежит истерзанное тело смотрителя. Рядом — разбитая рация, помощи ждать неоткуда.\n\n" +
                 "<mark=#4CAF5055>Нужно немедленно уходить с вышки и искать выход из леса.</mark>");
 
-            // Frightened dialogue sequence (subtitles only, no voice acting)
-            yield return new WaitForSeconds(0.25f);
-            if (frightenedLines != null)
+            StartCoroutine(FrightenedDialogueRoutine());
+        }
+
+        private IEnumerator FrightenedDialogueRoutine()
+        {
+            yield return new WaitForSeconds(0.20f);
+            if (frightenedLines == null) yield break;
+
+            for (int i = 0; i < frightenedLines.Length; i++)
             {
-                for (int i = 0; i < frightenedLines.Length; i++)
-                {
-                    string line = frightenedLines[i];
-                    if (string.IsNullOrEmpty(line)) continue;
-                    float dur = (lineDurations != null && i < lineDurations.Length) ? lineDurations[i] : 3.5f;
-                    SubtitleUI.Instance?.Show(line, dur);
-                    // Wait for typewriter typing + display duration before starting next line
-                    float totalWait = line.Length * 0.02f + dur + 0.30f;
-                    yield return new WaitForSeconds(totalWait);
-                }
+                string line = frightenedLines[i];
+                if (string.IsNullOrEmpty(line)) continue;
+                float dur = (lineDurations != null && i < lineDurations.Length) ? lineDurations[i] : 3.5f;
+                SubtitleUI.Instance?.Show(line, dur);
+                float totalWait = line.Length * 0.02f + dur + 0.30f;
+                yield return new WaitForSeconds(totalWait);
             }
         }
 
         private void LateUpdate()
         {
-            if (!_vignetteActive || _vignette == null) return;
+            if (!_vignetteActive || _vignette == null || _runtimeVolume == null) return;
 
             if (_vignetteBlend < 1f)
             {
@@ -252,18 +318,18 @@ namespace NoWayBack
                 _vignetteBlend = Mathf.MoveTowards(_vignetteBlend, 1f, step);
             }
 
-            // Smooth ease-out into permanent blood-red vignette with subtle anxious heartbeat pulse
             float eased = 1f - (1f - _vignetteBlend) * (1f - _vignetteBlend);
             float pulse = Mathf.Sin(Time.time * pulseSpeed) * pulseAmplitude * eased;
 
+            _runtimeVolume.weight = 1f;
             _vignette.active = true;
             _vignette.color.overrideState = true;
             _vignette.intensity.overrideState = true;
             _vignette.smoothness.overrideState = true;
 
-            _vignette.color.value = Color.Lerp(_initialVignetteColor, redVignetteColor, eased);
-            _vignette.intensity.value = Mathf.Clamp01(Mathf.Lerp(_initialVignetteIntensity, redVignetteIntensity, eased) + pulse);
-            _vignette.smoothness.value = Mathf.Lerp(_initialVignetteSmoothness, redVignetteSmoothness, eased);
+            _vignette.color.value = redVignetteColor;
+            _vignette.intensity.value = Mathf.Clamp01(redVignetteIntensity * eased + pulse);
+            _vignette.smoothness.value = redVignetteSmoothness;
         }
     }
 }
