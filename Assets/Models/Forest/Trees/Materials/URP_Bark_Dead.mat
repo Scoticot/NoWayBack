@@ -41,7 +41,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 993054ce8630dc84c9619b2f409aa6af, type: 3}
+        m_Texture: {fileID: 2800000, guid: 87ae6822730679d439f11ef3bfb68a1e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
