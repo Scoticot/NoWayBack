@@ -79,7 +79,7 @@ namespace NoWayBack
                 return;
             }
 
-            _smoothedSpiritProximity = Mathf.MoveTowards(_smoothedSpiritProximity, _frameSpiritProximity, Time.deltaTime * 1.8f);
+            _smoothedSpiritProximity = Mathf.MoveTowards(_smoothedSpiritProximity, _frameSpiritProximity, Time.deltaTime * 3.5f);
             _frameSpiritProximity = 0f;
 
             if (!_isOn) return;
@@ -92,18 +92,29 @@ namespace NoWayBack
 
             float intensityMul = 1f;
 
-            // Slow eerie flickering near a spirit (replaces old audio marker ping)
+            // Frequent eerie electromagnetic flickering near a spirit / ghost photo spot
             if (_smoothedSpiritProximity > 0.01f)
             {
                 float t = Time.time;
-                // Slow organic power-drain wave (~1.4s - 2.6s rhythm) + occasional slow dip
-                float slowWave = 0.5f + 0.5f * Mathf.Sin(t * 2.4f + Mathf.Sin(t * 0.9f) * 1.6f);
-                float slowNoise = Mathf.PerlinNoise(t * 1.55f, 3.17f);
-                float dip = Mathf.SmoothStep(0.38f, 0.08f, Mathf.InverseLerp(0.62f, 0.92f, slowNoise));
-                float flickerFactor = Mathf.Lerp(0.32f, 1.0f, slowWave * 0.65f + (1f - slowNoise) * 0.35f);
-                flickerFactor = Mathf.Min(flickerFactor, dip < 0.37f ? dip : flickerFactor);
+                float strength = Mathf.Pow(_smoothedSpiritProximity, 0.72f);
+                float freqBoost = Mathf.Lerp(0.85f, 1.35f, _smoothedSpiritProximity);
 
-                intensityMul = Mathf.Lerp(1f, flickerFactor, _smoothedSpiritProximity);
+                // Rapid unstable bulb stutter + frequent sharp brief blackouts
+                float fastWave = 0.5f + 0.5f * Mathf.Sin(t * 11.5f * freqBoost + Mathf.Sin(t * 4.3f) * 2.2f);
+                float midNoise = Mathf.PerlinNoise(t * 7.8f * freqBoost, 3.17f);
+                float stutterNoise = Mathf.PerlinNoise(t * 17.5f * freqBoost, 9.41f);
+
+                float flickerFactor = Mathf.Lerp(0.18f, 1.0f, fastWave * 0.52f + (1f - midNoise) * 0.48f);
+
+                // Frequent sharp dips so the flashlight unmistakably blinks near the ghost
+                if (stutterNoise > 0.56f)
+                {
+                    float dipT = Mathf.InverseLerp(0.56f, 0.84f, stutterNoise);
+                    float dipVal = Mathf.Lerp(0.28f, 0.04f, dipT);
+                    flickerFactor = Mathf.Min(flickerFactor, dipVal);
+                }
+
+                intensityMul = Mathf.Lerp(1f, flickerFactor, strength);
             }
             else if (madness > 0.15f)
             {
