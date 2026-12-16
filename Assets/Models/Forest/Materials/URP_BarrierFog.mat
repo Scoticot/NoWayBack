@@ -21,17 +21,18 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: URP_BarrierFog
-  m_Shader: {fileID: 4800000, guid: 2e4be2fdbbff0ed4090693f7b8e41a05, type: 3}
+  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords:
+  m_ValidKeywords:
   - _SURFACE_TYPE_TRANSPARENT
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
+  m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 1
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: Transparent
   disabledShaderPasses:
   - MOTIONVECTORS
   - DepthOnly
@@ -45,7 +46,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 0b7ddf86cc9417b48ba3b29c3b8315f2, type: 3}
+        m_Texture: {fileID: 2800000, guid: 98fea945e389cd74991cc5196258f1ed, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -57,20 +58,11 @@ Material:
     - _Blend: 0
     - _BlendOp: 0
     - _BottomFade: 0.08
-    - _CloudSoftness: 0.55
-    - _CloudThreshold: 0.12
     - _Cull: 0
     - _Cutoff: 0.5
-    - _DepthFade: 1.6
     - _DstBlend: 10
     - _DstBlendAlpha: 10
-    - _FarFadeEnd: 145
-    - _FarFadeStart: 65
-    - _FlashlightScatter: 0.4
     - _NearFadeDist: 2.2
-    - _NearFadeEnd: 2
-    - _NearFadeStart: 0.3
-    - _NoiseContrast: 1.25
     - _NoiseScale: 0.105
     - _Opacity: 0.36
     - _QueueOffset: 0
@@ -81,17 +73,12 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 1
     - _TopFadeStart: 0.36
-    - _VerticalSoftness: 0.35
     - _XRMotionVectorsPass: 1
     - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 0.03, g: 0.036, b: 0.048, a: 0.34}
-    - _CloudShadowColor: {r: 0.035, g: 0.04, b: 0.048, a: 1}
     - _Color: {r: 0.03, g: 0.036, b: 0.047999978, a: 0.34}
-    - _FlashlightTint: {r: 0.9, g: 0.85, b: 0.76, a: 1}
-    - _FogColor: {r: 0.085, g: 0.092, b: 0.102, a: 0.62}
+    - _FogColor: {r: 0.135, g: 0.148, b: 0.162, a: 1}
     - _HighlightColor: {r: 0.215, g: 0.232, b: 0.255, a: 1}
-    - _ScrollSpeed1: {r: 0.028, g: 0.007, b: 1.55, a: 0}
-    - _ScrollSpeed2: {r: -0.018, g: 0.011, b: 2.25, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

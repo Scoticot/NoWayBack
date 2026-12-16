@@ -6212,60 +6212,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 19825f37844e33049b4e6717268cd0f8, type: 3}
   m_PrefabInstance: {fileID: 511409178}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &521087703
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 521087705}
-  - component: {fileID: 521087704}
-  m_Layer: 0
-  m_Name: SilentHill_DriftingFog
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &521087704
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 521087703}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 149092d755993ac43a7fc969b3f63b8e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.SilentHillDriftingFog
-  groundFogMaterial: {fileID: 2100000, guid: 1765c863c347d6340abd44870b120b2b, type: 2}
-  midFogMaterial: {fileID: 2100000, guid: fa5c68d25cfd220458cec84a0ae44de2, type: 2}
-  groundCloudCount: 24
-  midCloudCount: 16
-  fieldRadius: 52
-  groundWindVelocity: {x: 1.1, y: -3.2}
-  midWindVelocity: {x: 1.5, y: -4.4}
-  windGustStrength: 0.45
-  windGustSpeed: 0.38
-  followMainCamera: 1
---- !u!4 &521087705
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 521087703}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &534414971
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25022,4 +24968,3 @@ SceneRoots:
   - {fileID: 701606462}
   - {fileID: 1494650239}
   - {fileID: 1156113919}
-  - {fileID: 521087705}
