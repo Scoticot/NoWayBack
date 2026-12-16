@@ -831,7 +831,7 @@ Transform:
   m_GameObject: {fileID: 5423497}
   serializedVersion: 2
   m_LocalRotation: {x: -0.01886178, y: 0.9922737, z: -0.0018279861, w: 0.122612715}
-  m_LocalPosition: {x: 9.187954, y: 2.4314928, z: 2.1416104}
+  m_LocalPosition: {x: 10.837954, y: 2.3937612, z: 2.1416106}
   m_LocalScale: {x: 0.9326537, y: 0.9326537, z: 0.9326537}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5375,7 +5375,7 @@ Transform:
   m_GameObject: {fileID: 45670186}
   serializedVersion: 2
   m_LocalRotation: {x: 0.019879049, y: 0.9356071, z: 0.014483356, w: -0.35218528}
-  m_LocalPosition: {x: 5.0982795, y: 2.2989686, z: -49.027782}
+  m_LocalPosition: {x: 6.6226807, y: 2.2489614, z: -49.65921}
   m_LocalScale: {x: 1.0316801, y: 1.0316801, z: 1.0316801}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5835,7 +5835,7 @@ Transform:
   m_GameObject: {fileID: 49418867}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000151605345, y: 0.5980983, z: -0.0087077, w: -0.80137545}
-  m_LocalPosition: {x: 12.154108, y: 2.4053824, z: -18.11026}
+  m_LocalPosition: {x: 13.678509, y: 2.3684905, z: -17.478832}
   m_LocalScale: {x: 1.2185689, y: 1.2185689, z: 1.2185689}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9593,6 +9593,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11688,6 +11689,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -12286,7 +12291,7 @@ Transform:
   m_GameObject: {fileID: 105258002}
   serializedVersion: 2
   m_LocalRotation: {x: -0.021286571, y: 0.65720725, z: -0.0076232245, w: -0.75337076}
-  m_LocalPosition: {x: 12.742847, y: 2.3799345, z: -32.555077}
+  m_LocalPosition: {x: 14.392847, y: 2.3421028, z: -32.555077}
   m_LocalScale: {x: 0.9533314, y: 0.9533314, z: 0.9533314}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16211,6 +16216,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -17023,6 +17032,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19192,6 +19202,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -22795,6 +22809,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -22868,7 +22886,7 @@ Transform:
   m_GameObject: {fileID: 196927457}
   serializedVersion: 2
   m_LocalRotation: {x: 0.008014185, y: 0.767358, z: 0.017089512, w: -0.6409411}
-  m_LocalPosition: {x: -1.2187805, y: 2.4491336, z: 30.546808}
+  m_LocalPosition: {x: -2.7431817, y: 2.4065142, z: 29.91538}
   m_LocalScale: {x: 1.2947828, y: 1.2947828, z: 1.2947828}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23019,6 +23037,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -24726,6 +24748,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -25410,6 +25436,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -25538,6 +25568,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28848,6 +28879,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28976,7 +29008,7 @@ Transform:
   m_GameObject: {fileID: 234411513}
   serializedVersion: 2
   m_LocalRotation: {x: -0.025345603, y: 0.63684714, z: 0.0068424256, w: -0.770543}
-  m_LocalPosition: {x: 3.252637, y: 2.4186072, z: -0.9734729}
+  m_LocalPosition: {x: 1.6026369, y: 2.3763947, z: -0.9734729}
   m_LocalScale: {x: 0.8582566, y: 0.8582566, z: 0.8582566}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30852,6 +30884,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -33119,6 +33155,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -33408,7 +33445,7 @@ Transform:
   m_GameObject: {fileID: 267527887}
   serializedVersion: 2
   m_LocalRotation: {x: 0.028447008, y: 0.5228659, z: -0.01383318, w: -0.8518278}
-  m_LocalPosition: {x: 7.1894293, y: 2.39202, z: -21.896849}
+  m_LocalPosition: {x: 5.539429, y: 2.349683, z: -21.896849}
   m_LocalScale: {x: 1.0254211, y: 1.0254211, z: 1.0254211}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -35850,7 +35887,7 @@ Transform:
   m_GameObject: {fileID: 288341987}
   serializedVersion: 2
   m_LocalRotation: {x: 0.03219033, y: 0.61978954, z: -0.0035046395, w: 0.78409976}
-  m_LocalPosition: {x: 7.016782, y: 2.4558992, z: 24.91814}
+  m_LocalPosition: {x: 8.5411825, y: 2.418666, z: 25.549568}
   m_LocalScale: {x: 1.0326701, y: 1.0326701, z: 1.0326701}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -36342,6 +36379,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -37925,7 +37966,7 @@ Transform:
   m_GameObject: {fileID: 306127692}
   serializedVersion: 2
   m_LocalRotation: {x: 0.008636382, y: 0.64762825, z: 0.028432824, w: 0.76137686}
-  m_LocalPosition: {x: 11.930399, y: 2.3724225, z: -35.807564}
+  m_LocalPosition: {x: 13.4548, y: 2.3332598, z: -36.43899}
   m_LocalScale: {x: 0.9215759, y: 0.9215759, z: 0.9215759}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40456,6 +40497,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -40789,6 +40834,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -42793,6 +42839,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -42979,7 +43029,7 @@ Transform:
   m_GameObject: {fileID: 364013454}
   serializedVersion: 2
   m_LocalRotation: {x: -0.007519512, y: 0.80950546, z: 0.010769028, w: 0.58696544}
-  m_LocalPosition: {x: 5.3731833, y: 2.3664863, z: -34.377743}
+  m_LocalPosition: {x: 3.848782, y: 2.32581, z: -33.746315}
   m_LocalScale: {x: 1.0260472, y: 1.0260472, z: 1.0260472}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43320,7 +43370,7 @@ Transform:
   m_GameObject: {fileID: 366183813}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0025591715, y: 0.24443455, z: 0.015838375, w: -0.9695331}
-  m_LocalPosition: {x: 1.7270148, y: 2.4269338, z: 6.4707584}
+  m_LocalPosition: {x: 0.077014804, y: 2.384634, z: 6.4707584}
   m_LocalScale: {x: 1.1270772, y: 1.1270772, z: 1.1270772}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43435,7 +43485,7 @@ Transform:
   m_GameObject: {fileID: 368350824}
   serializedVersion: 2
   m_LocalRotation: {x: 0.004502207, y: 0.8779303, z: 0.025275731, w: 0.47809976}
-  m_LocalPosition: {x: 11.402466, y: 2.413118, z: -12.569777}
+  m_LocalPosition: {x: 13.052465, y: 2.375652, z: -12.569777}
   m_LocalScale: {x: 1.2663695, y: 1.2663695, z: 1.2663695}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43833,6 +43883,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -43928,6 +43979,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -45553,7 +45608,7 @@ Transform:
   m_GameObject: {fileID: 390738638}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0011507997, y: 0.2800002, z: -0.0032930672, w: 0.9599936}
-  m_LocalPosition: {x: 6.9409003, y: 2.2625988, z: -51.176502}
+  m_LocalPosition: {x: 8.4653015, y: 2.218009, z: -51.80793}
   m_LocalScale: {x: 0.8049902, y: 0.8049902, z: 0.8049902}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -47281,6 +47336,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -47528,6 +47584,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -48315,7 +48375,7 @@ Transform:
   m_GameObject: {fileID: 412910992}
   serializedVersion: 2
   m_LocalRotation: {x: 0.011930337, y: 0.23574798, z: 0.021849697, w: -0.97149533}
-  m_LocalPosition: {x: 6.5195312, y: 2.3766108, z: -29.889162}
+  m_LocalPosition: {x: 4.869531, y: 2.3344426, z: -29.889162}
   m_LocalScale: {x: 0.9313346, y: 0.9313346, z: 0.9313346}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -48466,6 +48526,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -48637,6 +48701,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -48995,6 +49063,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -50010,7 +50079,7 @@ Transform:
   m_GameObject: {fileID: 430932411}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0016948283, y: 0.7579106, z: 0.015397561, w: 0.6521745}
-  m_LocalPosition: {x: 1.7162738, y: 2.4466846, z: 23.022028}
+  m_LocalPosition: {x: 0.1918726, y: 2.404158, z: 22.3906}
   m_LocalScale: {x: 1.0578616, y: 1.0578616, z: 1.0578616}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51977,6 +52046,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -52660,6 +52733,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -54397,6 +54474,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -56047,6 +56128,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -56175,7 +56257,7 @@ Transform:
   m_GameObject: {fileID: 486661320}
   serializedVersion: 2
   m_LocalRotation: {x: -0.015936024, y: 0.61446875, z: -0.012693654, w: -0.78867805}
-  m_LocalPosition: {x: 12.874345, y: 2.3897655, z: -27.510792}
+  m_LocalPosition: {x: 14.524344, y: 2.3519335, z: -27.510792}
   m_LocalScale: {x: 1.0065246, y: 1.0065246, z: 1.0065246}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -57228,6 +57310,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -60467,6 +60550,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -60631,6 +60715,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -61453,6 +61541,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -62507,6 +62596,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -68661,6 +68751,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -69221,6 +69315,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -70295,6 +70390,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -71870,6 +71966,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -72405,7 +72502,7 @@ Transform:
   m_GameObject: {fileID: 634258148}
   serializedVersion: 2
   m_LocalRotation: {x: 0.008612718, y: 0.8355938, z: -0.017526062, w: -0.5490006}
-  m_LocalPosition: {x: 8.963508, y: 2.4566538, z: 22.724165}
+  m_LocalPosition: {x: 10.487908, y: 2.4191866, z: 23.355593}
   m_LocalScale: {x: 0.8336055, y: 0.8336055, z: 0.8336055}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -73869,6 +73966,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -74551,6 +74652,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -74624,7 +74729,7 @@ Transform:
   m_GameObject: {fileID: 659880037}
   serializedVersion: 2
   m_LocalRotation: {x: -0.018335162, y: 0.9397892, z: -0.02870244, w: 0.34005347}
-  m_LocalPosition: {x: 10.082819, y: 2.4234688, z: -4.2693305}
+  m_LocalPosition: {x: 11.732819, y: 2.38599, z: -4.2693305}
   m_LocalScale: {x: 1.0391604, y: 1.0391604, z: 1.0391604}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -75628,6 +75733,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -76704,6 +76810,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -81646,6 +81756,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -84364,6 +84478,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -86575,6 +86693,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -86765,6 +86887,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -90398,6 +90521,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -90471,7 +90598,7 @@ Transform:
   m_GameObject: {fileID: 811800228}
   serializedVersion: 2
   m_LocalRotation: {x: -0.009589784, y: 0.5894434, z: -0.032672867, w: -0.8070917}
-  m_LocalPosition: {x: 8.820164, y: 2.4504812, z: 17.247677}
+  m_LocalPosition: {x: 10.470163, y: 2.4130156, z: 17.247677}
   m_LocalScale: {x: 0.97937787, y: 0.97937787, z: 0.97937787}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -90622,6 +90749,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -90731,6 +90862,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -91642,6 +91777,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -92690,6 +92826,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -93448,6 +93585,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -93562,6 +93700,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -95934,6 +96073,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -98895,7 +99035,7 @@ Transform:
   m_GameObject: {fileID: 891636889}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0071653407, y: 0.6629917, z: 0.023056025, w: -0.7482374}
-  m_LocalPosition: {x: 1.1865313, y: 2.3442929, z: -43.169724}
+  m_LocalPosition: {x: -0.33787, y: 2.3036165, z: -42.538296}
   m_LocalScale: {x: 0.8660326, y: 0.8660326, z: 0.8660326}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -102880,6 +103020,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -103991,6 +104135,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -104554,6 +104702,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -106877,6 +107029,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -106972,6 +107125,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -107355,6 +107512,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -110072,6 +110233,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -110363,6 +110528,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -117784,7 +117953,7 @@ Transform:
   m_GameObject: {fileID: 1064298437}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0062605464, y: 0.9985343, z: 0.026872866, w: 0.04656021}
-  m_LocalPosition: {x: 8.5545, y: 2.4352186, z: 5.516628}
+  m_LocalPosition: {x: 10.0789, y: 2.398221, z: 6.1480556}
   m_LocalScale: {x: 1.1338881, y: 1.1338881, z: 1.1338881}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -122889,6 +123058,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -124359,6 +124532,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -125444,6 +125621,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -126191,7 +126369,7 @@ Transform:
   m_GameObject: {fileID: 1142884597}
   serializedVersion: 2
   m_LocalRotation: {x: 0.014635156, y: 0.9800008, z: 0.0037752031, w: -0.19841896}
-  m_LocalPosition: {x: 2.8987672, y: 2.42226, z: 1.9156251}
+  m_LocalPosition: {x: 1.2487673, y: 2.3799357, z: 1.9156251}
   m_LocalScale: {x: 1.1624405, y: 1.1624405, z: 1.1624405}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -126754,6 +126932,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -129417,6 +129599,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -132658,7 +132844,7 @@ Transform:
   m_GameObject: {fileID: 1199630791}
   serializedVersion: 2
   m_LocalRotation: {x: -0.01252165, y: 0.90130824, z: 0.008371743, w: 0.4329164}
-  m_LocalPosition: {x: 0.19862008, y: 2.3209016, z: -47.298954}
+  m_LocalPosition: {x: -0.96810627, y: 2.292123, z: -46.13223}
   m_LocalScale: {x: 0.904187, y: 0.904187, z: 0.904187}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -133244,6 +133430,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -133415,6 +133605,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -133894,6 +134088,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -137728,7 +137923,7 @@ Transform:
   m_GameObject: {fileID: 1243521938}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0046469048, y: 0.8514877, z: 0.0013149475, w: -0.5243523}
-  m_LocalPosition: {x: 7.842726, y: 2.43805, z: 8.277771}
+  m_LocalPosition: {x: 9.492726, y: 2.400419, z: 8.277771}
   m_LocalScale: {x: 1.0428535, y: 1.0428535, z: 1.0428535}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -139632,6 +139827,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -144885,7 +145084,7 @@ Transform:
   m_GameObject: {fileID: 1298747998}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0066805123, y: 0.41632548, z: 0.017754717, w: -0.90901774}
-  m_LocalPosition: {x: 10.01035, y: 2.4282753, z: -0.9804667}
+  m_LocalPosition: {x: 11.534751, y: 2.3913298, z: -0.3490389}
   m_LocalScale: {x: 0.9029519, y: 0.9029519, z: 0.9029519}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -146224,6 +146423,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -147762,6 +147965,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -149589,6 +149796,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -150133,6 +150344,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -151788,6 +152003,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -151902,6 +152118,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -154413,6 +154630,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -154486,7 +154707,7 @@ Transform:
   m_GameObject: {fileID: 1380362823}
   serializedVersion: 2
   m_LocalRotation: {x: 0.00043846908, y: 0.4597773, z: 0.00025778866, w: 0.88803416}
-  m_LocalPosition: {x: 13.400076, y: 2.40059, z: -21.879095}
+  m_LocalPosition: {x: 15.050076, y: 2.3630948, z: -21.879095}
   m_LocalScale: {x: 0.9644304, y: 0.9644304, z: 0.9644304}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -157154,6 +157375,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -159823,7 +160045,7 @@ Transform:
   m_GameObject: {fileID: 1436870642}
   serializedVersion: 2
   m_LocalRotation: {x: -0.018766245, y: 0.99978244, z: 0.00753713, w: -0.0051038843}
-  m_LocalPosition: {x: 9.469836, y: 2.4539876, z: 19.577711}
+  m_LocalPosition: {x: 11.119836, y: 2.416232, z: 19.577711}
   m_LocalScale: {x: 1.1809347, y: 1.1809347, z: 1.1809347}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -161158,6 +161380,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -164635,6 +164858,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -166738,7 +166965,7 @@ Transform:
   m_GameObject: {fileID: 1506842415}
   serializedVersion: 2
   m_LocalRotation: {x: 0.017120348, y: 0.9618185, z: -0.01817382, w: -0.27254686}
-  m_LocalPosition: {x: 6.0984945, y: 2.4012551, z: -15.361064}
+  m_LocalPosition: {x: 4.5740933, y: 2.3582017, z: -15.992492}
   m_LocalScale: {x: 1.0590743, y: 1.0590743, z: 1.0590743}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -168579,6 +168806,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -170483,6 +170711,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -174097,6 +174326,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -175545,6 +175778,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -175640,6 +175874,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -179992,6 +180230,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -185016,7 +185258,7 @@ Transform:
   m_GameObject: {fileID: 1672488847}
   serializedVersion: 2
   m_LocalRotation: {x: -0.022765918, y: 0.47651136, z: 0.015707407, w: 0.87873316}
-  m_LocalPosition: {x: 6.4747944, y: 2.3979805, z: -17.688133}
+  m_LocalPosition: {x: 4.8247943, y: 2.3558125, z: -17.688133}
   m_LocalScale: {x: 0.7765721, y: 0.7765721, z: 0.7765721}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -186721,6 +186963,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -189091,6 +189337,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -190416,6 +190663,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -194425,7 +194673,7 @@ Transform:
   m_GameObject: {fileID: 1750381046}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0036666994, y: 0.7647557, z: -0.015765827, w: -0.644117}
-  m_LocalPosition: {x: 2.704324, y: 2.437521, z: 13.4875765}
+  m_LocalPosition: {x: 1.054324, y: 2.3953137, z: 13.4875765}
   m_LocalScale: {x: 1.1165354, y: 1.1165354, z: 1.1165354}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -195168,6 +195416,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -196599,6 +196848,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -199212,6 +199465,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -199326,6 +199580,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -199958,7 +200213,7 @@ Transform:
   m_GameObject: {fileID: 1807022994}
   serializedVersion: 2
   m_LocalRotation: {x: 0.02046694, y: 0.13635343, z: 0.014166203, w: -0.9903475}
-  m_LocalPosition: {x: 4.6266108, y: 2.4136188, z: -5.818569}
+  m_LocalPosition: {x: 3.1022096, y: 2.3704731, z: -6.449997}
   m_LocalScale: {x: 1.099783, y: 1.099783, z: 1.099783}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -200567,6 +200822,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -201019,6 +201278,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -203397,6 +203660,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -205866,6 +206130,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -207142,7 +207410,7 @@ Transform:
   m_GameObject: {fileID: 1880241716}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0133449985, y: 0.57744986, z: 0.0050543896, w: -0.81630147}
-  m_LocalPosition: {x: 5.6626534, y: 2.406769, z: -11.447387}
+  m_LocalPosition: {x: 4.0126534, y: 2.364469, z: -11.447387}
   m_LocalScale: {x: 0.97665644, y: 0.97665644, z: 0.97665644}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -208649,7 +208917,7 @@ Transform:
   m_GameObject: {fileID: 1887797137}
   serializedVersion: 2
   m_LocalRotation: {x: -0.00036871296, y: 0.9780419, z: 0.027699957, w: -0.20655926}
-  m_LocalPosition: {x: 11.094536, y: 2.4182358, z: -8.9624195}
+  m_LocalPosition: {x: 12.618937, y: 2.3813226, z: -8.330992}
   m_LocalScale: {x: 0.7959032, y: 0.7959032, z: 0.7959032}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -211814,6 +212082,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -212565,6 +212837,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -213475,6 +213751,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -214215,6 +214495,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -214782,6 +215066,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: b981b46947d74fa4da6c1c2aab7cfa3e, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_L
@@ -215769,7 +216057,7 @@ Transform:
   m_GameObject: {fileID: 1948719375}
   serializedVersion: 2
   m_LocalRotation: {x: 0.005196025, y: 0.97316885, z: 0.011376694, w: -0.22975199}
-  m_LocalPosition: {x: 5.552534, y: 2.459324, z: 31.888487}
+  m_LocalPosition: {x: 7.202534, y: 2.4214919, z: 31.888487}
   m_LocalScale: {x: 1.0169477, y: 1.0169477, z: 1.0169477}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -216758,6 +217046,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -217404,7 +217696,7 @@ Transform:
   m_GameObject: {fileID: 1964242378}
   serializedVersion: 2
   m_LocalRotation: {x: -0.024070537, y: 0.9281347, z: 0.014329616, w: -0.37118906}
-  m_LocalPosition: {x: 3.1442218, y: 2.446848, z: 21.108395}
+  m_LocalPosition: {x: 1.6198206, y: 2.4039552, z: 20.476967}
   m_LocalScale: {x: 1.2079579, y: 1.2079579, z: 1.2079579}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -219139,6 +219431,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -223627,6 +223923,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 94b3c6d320654ee48bef8771079f29b2, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XL
@@ -225977,6 +226277,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 1977b1d85f15932428a4c282d6e9ab69, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_S
@@ -228516,6 +228820,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c1f0f4aa3fe1b048a2687dc961a8c05, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_XS
@@ -231092,6 +231400,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+  - {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -232682,6 +232991,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ff959f8c1622924c8f041d399befdb6, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fe577e21522e3fd408abc263694fa862, type: 2}
     - target: {fileID: 919132149155446097, guid: 4b0f202c3e8683a468752e5edd23a3a8, type: 3}
       propertyPath: m_Name
       value: Tree_DeadSnag_M
@@ -234766,7 +235079,7 @@ Transform:
   m_GameObject: {fileID: 2146372792}
   serializedVersion: 2
   m_LocalRotation: {x: 0.011934647, y: 0.18843186, z: 0.004188475, w: 0.9820048}
-  m_LocalPosition: {x: 13.326069, y: 2.3852894, z: -30.233345}
+  m_LocalPosition: {x: 14.9760685, y: 2.3475757, z: -30.233345}
   m_LocalScale: {x: 0.8569873, y: 0.8569873, z: 0.8569873}
   m_ConstrainProportionsScale: 0
   m_Children: []
