@@ -15,9 +15,9 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.024, g: 0.028, b: 0.036, a: 1}
+  m_FogColor: {r: 0.068, g: 0.073, b: 0.08, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.036
+  m_FogDensity: 0.044
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.011, g: 0.014, b: 0.022, a: 1}
@@ -111824,7 +111824,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1025610670
 Transform:
   m_ObjectHideFlags: 0
@@ -127529,6 +127529,60 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4, y: 14, z: 3.4239688}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1155889906
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1155889908}
+  - component: {fileID: 1155889907}
+  m_Layer: 0
+  m_Name: SilentHill_DriftingFog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1155889907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155889906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 149092d755993ac43a7fc969b3f63b8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.SilentHillDriftingFog
+  groundFogMaterial: {fileID: 2100000, guid: 1765c863c347d6340abd44870b120b2b, type: 2}
+  midFogMaterial: {fileID: 2100000, guid: fa5c68d25cfd220458cec84a0ae44de2, type: 2}
+  groundCloudCount: 34
+  midCloudCount: 24
+  fieldRadius: 30
+  groundWindVelocity: {x: 1.55, y: -0.8}
+  midWindVelocity: {x: 2.25, y: -1.15}
+  windGustStrength: 0.45
+  windGustSpeed: 0.38
+  followMainCamera: 1
+--- !u!4 &1155889908
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155889906}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1156810941
 GameObject:
   m_ObjectHideFlags: 0
@@ -235102,3 +235156,4 @@ SceneRoots:
   - {fileID: 1517831334}
   - {fileID: 634147665}
   - {fileID: 822833207}
+  - {fileID: 1155889908}
