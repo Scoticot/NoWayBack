@@ -5,11 +5,13 @@ using UnityEngine.Rendering;
 namespace NoWayBack
 {
     /// <summary>
-    /// Spawns and animates multi-layer moving Silent Hill (1999) volumetric mist clouds around the player:
-    /// - Low ground-hugging rolling fog curling over trails, grass, and tree bases (snapped to Terrain height).
-    /// - Mid-height drifting fog veils floating between pine trunks and clearings.
-    /// - Dynamically feeds player flashlight cone uniforms so swirling mist catches the flashlight beam.
-    /// - Automatically fades clouds near indoor rooms (Forester Cabin & Watchtower Cabin) so fog stays outdoors.
+    /// World-space independent Silent Hill (1999) drifting volumetric fog system:
+    /// - Clouds live in true WORLD coordinates and drift solely with the forest wind.
+    /// - They are NOT attached to the player and do NOT rotate with the player's camera:
+    ///   the player walks freely INTO and THROUGH independent mist banks!
+    /// - Clouds that drift out beyond the invisible far-fade horizon (> wrapRadius) are silently
+    ///   recycled to the opposite far horizon (alpha = 0) so large 800m maps stay covered effortlessly.
+    /// - Indoor cabin & watchtower rooms are excluded so outdoor fog stays outside.
     /// </summary>
     public class SilentHillDriftingFog : MonoBehaviour
     {
@@ -17,21 +19,22 @@ namespace NoWayBack
         [SerializeField] private Material groundFogMaterial;
         [SerializeField] private Material midFogMaterial;
 
-        [Header("Cloud Field Settings")]
-        [SerializeField] private int groundCloudCount = 32;
-        [SerializeField] private int midCloudCount = 24;
-        [SerializeField] private float fieldRadius = 30f;
+        [Header("World-Space Cloud Field")]
+        [SerializeField] private int groundCloudCount = 52;
+        [SerializeField] private int midCloudCount = 36;
+        [SerializeField] private float fieldRadius = 54f; // > shader _FarFadeEnd (48m) so far recycling is 100% invisible!
         [SerializeField] private Vector2 groundWindVelocity = new Vector2(1.45f, -0.75f);
-        [SerializeField] private Vector2 midWindVelocity = new Vector2(2.10f, -1.10f);
-        [SerializeField] private float windGustStrength = 0.45f;
-        [SerializeField] private float windGustSpeed = 0.38f;
-        [SerializeField] private bool followMainCamera = true;
+        [SerializeField] private Vector2 midWindVelocity = new Vector2(2.15f, -1.10f);
+        [SerializeField] private float windGustStrength = 0.42f;
+        [SerializeField] private float windGustSpeed = 0.35f;
+        [SerializeField] private bool followMainCamera = true; // Only sets the invisible wrap-horizon center; clouds NEVER move with player!
 
         private struct MistCloud
         {
             public Transform tr;
             public MeshRenderer mr;
-            public Vector3 localOffset;  // offset within wrap-around field [-fieldRadius, +fieldRadius]
+            public Vector2 worldXZ;      // TRUE independent world-space XZ coordinate!
+            public float worldYaw;       // Fixed world-space yaw (does NOT spin with camera!)
             public float heightAboveGround;
             public float baseScaleX;
             public float baseScaleY;
@@ -44,11 +47,11 @@ namespace NoWayBack
 
         private readonly List<MistCloud> _clouds = new List<MistCloud>();
         private readonly List<Bounds> _indoorExclusionBounds = new List<Bounds>();
+        private readonly List<Mesh> _seededQuadMeshes = new List<Mesh>();
 
         private Terrain _terrain;
-        private Transform _anchor;
+        private Transform _horizonCenter;
         private Light _flashlight;
-        private Mesh _sharedQuadMesh;
         private Transform _cloudsRoot;
         private int _ignoreRaycastLayer;
 
@@ -65,30 +68,32 @@ namespace NoWayBack
         private void Start()
         {
             _terrain = Terrain.activeTerrain != null ? Terrain.activeTerrain : FindAnyObjectByType<Terrain>();
-            ResolveAnchorAndFlashlight();
+            ResolveHorizonCenterAndFlashlight();
             CacheIndoorExclusions();
-            BuildSharedQuadMesh();
-            SpawnMistField();
+            BuildSeededQuadMeshes(12);
+            SpawnWorldSpaceMistField();
             UpdateClouds(0f);
         }
 
         private void OnDestroy()
         {
-            if (_sharedQuadMesh != null) Destroy(_sharedQuadMesh);
+            for (int i = 0; i < _seededQuadMeshes.Count; i++)
+                if (_seededQuadMeshes[i] != null) Destroy(_seededQuadMeshes[i]);
+            _seededQuadMeshes.Clear();
+
             if (_cloudsRoot != null) Destroy(_cloudsRoot.gameObject);
-            // Reset global flashlight scatter so other scenes aren't affected
             Shader.SetGlobalVector(PropFlashPos, Vector4.zero);
         }
 
-        private void ResolveAnchorAndFlashlight()
+        private void ResolveHorizonCenterAndFlashlight()
         {
             if (followMainCamera)
             {
                 var pc = FindAnyObjectByType<PlayerController>();
-                if (pc != null) _anchor = pc.transform;
-                else if (Camera.main != null) _anchor = Camera.main.transform;
+                if (pc != null) _horizonCenter = pc.transform;
+                else if (Camera.main != null) _horizonCenter = Camera.main.transform;
             }
-            if (_anchor == null) _anchor = transform;
+            if (_horizonCenter == null) _horizonCenter = transform;
 
             var fc = FindAnyObjectByType<FlashlightController>();
             if (fc != null) _flashlight = fc.GetComponentInChildren<Light>(true);
@@ -98,7 +103,6 @@ namespace NoWayBack
         {
             _indoorExclusionBounds.Clear();
 
-            // Keep thick outdoor mist from clipping inside Forester_Cabin interior
             var cabin = GameObject.Find("Forester_Cabin");
             if (cabin != null)
             {
@@ -106,7 +110,6 @@ namespace NoWayBack
                 _indoorExclusionBounds.Add(new Bounds(c, new Vector3(9.5f, 6.5f, 9.5f)));
             }
 
-            // Keep thick outdoor mist from clipping inside Fire_Watchtower upper cabin interior
             var wt = GameObject.Find("Fire_Watchtower");
             if (wt != null)
             {
@@ -115,30 +118,43 @@ namespace NoWayBack
             }
         }
 
-        private void BuildSharedQuadMesh()
+        private void BuildSeededQuadMeshes(int variantCount)
         {
-            _sharedQuadMesh = new Mesh { name = "SH_DriftingFogQuad" };
-            _sharedQuadMesh.vertices = new[]
+            _seededQuadMeshes.Clear();
+            for (int i = 0; i < variantCount; i++)
             {
-                new Vector3(-0.5f, -0.5f, 0f),
-                new Vector3( 0.5f, -0.5f, 0f),
-                new Vector3( 0.5f,  0.5f, 0f),
-                new Vector3(-0.5f,  0.5f, 0f)
-            };
-            _sharedQuadMesh.uv = new[]
-            {
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                new Vector2(1f, 1f),
-                new Vector2(0f, 1f)
-            };
-            _sharedQuadMesh.colors = new[] { Color.white, Color.white, Color.white, Color.white };
-            _sharedQuadMesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
-            _sharedQuadMesh.RecalculateNormals();
-            _sharedQuadMesh.RecalculateBounds();
+                float seed = (i + 0.37f) / variantCount;
+                var m = new Mesh { name = $"SH_WorldFogQuad_{i:00}" };
+                m.vertices = new[]
+                {
+                    new Vector3(-0.5f, -0.5f, 0f),
+                    new Vector3( 0.5f, -0.5f, 0f),
+                    new Vector3( 0.5f,  0.5f, 0f),
+                    new Vector3(-0.5f,  0.5f, 0f)
+                };
+                m.uv = new[]
+                {
+                    new Vector2(0f, 0f),
+                    new Vector2(1f, 0f),
+                    new Vector2(1f, 1f),
+                    new Vector2(0f, 1f)
+                };
+                m.uv2 = new[]
+                {
+                    new Vector2(seed, 0f),
+                    new Vector2(seed, 0f),
+                    new Vector2(seed, 0f),
+                    new Vector2(seed, 0f)
+                };
+                m.colors = new[] { Color.white, Color.white, Color.white, Color.white };
+                m.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+                m.RecalculateNormals();
+                m.RecalculateBounds();
+                _seededQuadMeshes.Add(m);
+            }
         }
 
-        private void SpawnMistField()
+        private void SpawnWorldSpaceMistField()
         {
             if (groundFogMaterial == null && midFogMaterial == null) return;
 
@@ -146,35 +162,41 @@ namespace NoWayBack
             rootGo.layer = _ignoreRaycastLayer;
             _cloudsRoot = rootGo.transform;
 
+            Vector3 startCenter = _horizonCenter != null ? _horizonCenter.position : transform.position;
             var rng = new System.Random(1999);
             float diameter = fieldRadius * 2f;
 
-            // Layer 1: Low ground-hugging rolling mist blankets curling over trail & grass
+            // Layer 1: Low ground-hugging rolling mist banks at independent world-space positions & varied orientations
             Material gMat = groundFogMaterial != null ? groundFogMaterial : midFogMaterial;
             for (int i = 0; i < groundCloudCount; i++)
             {
-                float ox = ((float)rng.NextDouble() - 0.5f) * diameter;
-                float oz = ((float)rng.NextDouble() - 0.5f) * diameter;
-                float sx = 10.0f + (float)rng.NextDouble() * 8.5f;
-                float sy = 3.2f + (float)rng.NextDouble() * 2.6f;
+                float wx = startCenter.x + ((float)rng.NextDouble() - 0.5f) * diameter;
+                float wz = startCenter.z + ((float)rng.NextDouble() - 0.5f) * diameter;
+                float sx = 12.0f + (float)rng.NextDouble() * 9.0f;
+                float sy = 3.4f + (float)rng.NextDouble() * 2.8f;
                 float h = 1.0f + (float)rng.NextDouble() * 1.4f;
-                CreateCloud($"SH_GroundMist_{i:00}", gMat, ox, oz, h, sx, sy, 0.80f + (float)rng.NextDouble() * 0.45f, (float)rng.NextDouble() * 6.28f, true);
+                // Spread world yaws evenly across 0..180° (0, 30, 60, 90, 120, 150 + jitter) so every viewing angle sees thick volumetric mist!
+                float yaw = ((i % 6) * 30f) + (float)(rng.NextDouble() * 24.0 - 12.0);
+                CreateCloud($"SH_GroundMist_{i:00}", gMat, _seededQuadMeshes[i % _seededQuadMeshes.Count],
+                    new Vector2(wx, wz), yaw, h, sx, sy, 0.78f + (float)rng.NextDouble() * 0.45f, (float)rng.NextDouble() * 6.28f, true);
             }
 
-            // Layer 2: Mid-height drifting volumetric mist banks weaving through pine trunks (waist-to-canopy Silent Hill band)
+            // Layer 2: Mid-height drifting volumetric mist banks weaving through pine trunks
             Material mMat = midFogMaterial != null ? midFogMaterial : groundFogMaterial;
             for (int i = 0; i < midCloudCount; i++)
             {
-                float ox = ((float)rng.NextDouble() - 0.5f) * diameter;
-                float oz = ((float)rng.NextDouble() - 0.5f) * diameter;
-                float sx = 14.0f + (float)rng.NextDouble() * 9.5f;
-                float sy = 4.6f + (float)rng.NextDouble() * 3.2f;
+                float wx = startCenter.x + ((float)rng.NextDouble() - 0.5f) * diameter;
+                float wz = startCenter.z + ((float)rng.NextDouble() - 0.5f) * diameter;
+                float sx = 15.0f + (float)rng.NextDouble() * 10.0f;
+                float sy = 4.8f + (float)rng.NextDouble() * 3.4f;
                 float h = 2.0f + (float)rng.NextDouble() * 2.8f;
-                CreateCloud($"SH_MidMist_{i:00}", mMat, ox, oz, h, sx, sy, 0.78f + (float)rng.NextDouble() * 0.52f, (float)rng.NextDouble() * 6.28f, false);
+                float yaw = ((i % 6) * 30f + 15f) + (float)(rng.NextDouble() * 24.0 - 12.0);
+                CreateCloud($"SH_MidMist_{i:00}", mMat, _seededQuadMeshes[(i + 5) % _seededQuadMeshes.Count],
+                    new Vector2(wx, wz), yaw, h, sx, sy, 0.76f + (float)rng.NextDouble() * 0.50f, (float)rng.NextDouble() * 6.28f, false);
             }
         }
 
-        private void CreateCloud(string name, Material mat, float ox, float oz, float h, float sx, float sy, float speedMul, float phase, bool isGround)
+        private void CreateCloud(string name, Material mat, Mesh quadMesh, Vector2 worldXZ, float worldYaw, float h, float sx, float sy, float speedMul, float phase, bool isGround)
         {
             var go = new GameObject(name);
             go.layer = _ignoreRaycastLayer;
@@ -182,7 +204,7 @@ namespace NoWayBack
             go.transform.localScale = new Vector3(sx, sy, 1f);
 
             var mf = go.AddComponent<MeshFilter>();
-            mf.sharedMesh = _sharedQuadMesh;
+            mf.sharedMesh = quadMesh;
 
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
@@ -195,14 +217,15 @@ namespace NoWayBack
             {
                 tr = go.transform,
                 mr = mr,
-                localOffset = new Vector3(ox, 0f, oz),
+                worldXZ = worldXZ,
+                worldYaw = worldYaw,
                 heightAboveGround = h,
                 baseScaleX = sx,
                 baseScaleY = sy,
                 speedMul = speedMul,
                 phase = phase,
-                bobAmp = isGround ? 0.22f : 0.45f,
-                rollAmp = isGround ? 3.5f : 5.5f,
+                bobAmp = isGround ? 0.20f : 0.40f,
+                rollAmp = isGround ? 2.5f : 4.0f,
                 isGroundLayer = isGround
             });
         }
@@ -216,58 +239,49 @@ namespace NoWayBack
         private void UpdateClouds(float dt)
         {
             if (_clouds.Count == 0) return;
-            if (_anchor == null) ResolveAnchorAndFlashlight();
-            if (_anchor == null) return;
+            if (_horizonCenter == null) ResolveHorizonCenterAndFlashlight();
+            if (_horizonCenter == null) return;
 
-            Camera cam = Camera.main;
-            Vector3 anchorPos = _anchor.position;
+            Vector3 centerPos = _horizonCenter.position;
             float t = Time.time;
             float diameter = fieldRadius * 2f;
 
-            // Gentle undulating Silent Hill wind gusts
             float gust = 1.0f + Mathf.Sin(t * windGustSpeed) * windGustStrength;
             Vector2 gWind = groundWindVelocity * gust;
             Vector2 mWind = midWindVelocity * gust;
-
-            // Compute camera yaw for clean vertical cylindrical billboarding (never flips upside down!)
-            float camYaw = cam != null ? cam.transform.eulerAngles.y : _anchor.eulerAngles.y;
 
             for (int i = 0; i < _clouds.Count; i++)
             {
                 var c = _clouds[i];
                 Vector2 wind = c.isGroundLayer ? gWind : mWind;
 
-                // Physically drift the mist cloud with wind + subtle organic cross-sway
-                float sway = Mathf.Sin(t * 0.45f + c.phase) * 0.25f;
-                c.localOffset.x += (wind.x + sway) * c.speedMul * dt;
-                c.localOffset.z += (wind.y - sway * 0.5f) * c.speedMul * dt;
+                // Move cloud strictly in WORLD space by wind ONLY — completely decoupled from player movement!
+                float sway = Mathf.Sin(t * 0.42f + c.phase) * 0.22f;
+                c.worldXZ.x += (wind.x + sway) * c.speedMul * dt;
+                c.worldXZ.y += (wind.y - sway * 0.5f) * c.speedMul * dt;
 
-                // Toroidal wrap around the player so clouds endlessly drift past from upwind to downwind
-                Vector3 worldXZ = new Vector3(anchorPos.x + c.localOffset.x, 0f, anchorPos.z + c.localOffset.z);
-                float dx = worldXZ.x - anchorPos.x;
-                float dz = worldXZ.z - anchorPos.z;
-                if (dx > fieldRadius) c.localOffset.x -= diameter;
-                else if (dx < -fieldRadius) c.localOffset.x += diameter;
-                if (dz > fieldRadius) c.localOffset.z -= diameter;
-                else if (dz < -fieldRadius) c.localOffset.z += diameter;
+                // Silently recycle clouds ONLY when they are beyond the invisible far-fade horizon (> fieldRadius)!
+                float dx = c.worldXZ.x - centerPos.x;
+                float dz = c.worldXZ.y - centerPos.z;
+                if (dx > fieldRadius) c.worldXZ.x -= Mathf.Floor((dx + fieldRadius) / diameter) * diameter;
+                else if (dx < -fieldRadius) c.worldXZ.x += Mathf.Floor((-dx + fieldRadius) / diameter) * diameter;
 
-                float wx = anchorPos.x + c.localOffset.x;
-                float wz = anchorPos.z + c.localOffset.z;
-                float groundY = SampleGroundY(wx, wz, anchorPos.y);
-                float bob = Mathf.Sin(t * 0.55f + c.phase) * c.bobAmp;
-                Vector3 finalPos = new Vector3(wx, groundY + c.heightAboveGround + bob, wz);
+                if (dz > fieldRadius) c.worldXZ.y -= Mathf.Floor((dz + fieldRadius) / diameter) * diameter;
+                else if (dz < -fieldRadius) c.worldXZ.y += Mathf.Floor((-dz + fieldRadius) / diameter) * diameter;
+
+                float groundY = SampleGroundY(c.worldXZ.x, c.worldXZ.y, centerPos.y);
+                float bob = Mathf.Sin(t * 0.50f + c.phase) * c.bobAmp;
+                Vector3 finalPos = new Vector3(c.worldXZ.x, groundY + c.heightAboveGround + bob, c.worldXZ.y);
 
                 c.tr.position = finalPos;
 
-                // Vertical billboard facing camera + subtle lazy roll sway
-                float roll = Mathf.Sin(t * 0.32f + c.phase * 1.7f) * c.rollAmp;
-                c.tr.rotation = Quaternion.Euler(0f, camYaw, roll);
+                // Fixed independent world yaw (ZERO camera rotation!) + lazy roll sway
+                float roll = Mathf.Sin(t * 0.28f + c.phase * 1.7f) * c.rollAmp;
+                c.tr.rotation = Quaternion.Euler(0f, c.worldYaw, roll);
 
-                // Subtle organic breathing scale pulse
-                float pulse = 1.0f + Mathf.Sin(t * 0.42f + c.phase) * 0.08f;
-                c.tr.localScale = new Vector3(c.baseScaleX * pulse, c.baseScaleY * (2.0f - pulse) * 0.5f + c.baseScaleY * 0.5f, 1f);
+                float pulse = 1.0f + Mathf.Sin(t * 0.38f + c.phase) * 0.06f;
+                c.tr.localScale = new Vector3(c.baseScaleX * pulse, c.baseScaleY * (1.5f - pulse * 0.5f), 1f);
 
-                // Hide outdoor mist cloud if it drifts straight inside Forester Cabin or Watchtower Cabin
                 bool insideRoom = false;
                 for (int b = 0; b < _indoorExclusionBounds.Count; b++)
                 {

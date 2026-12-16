@@ -30,16 +30,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _DepthFade: 2.4
-    - _FarFadeEnd: 42
-    - _FarFadeStart: 24
+    - _FarFadeEnd: 49
+    - _FarFadeStart: 32
     - _FlashlightScatter: 0.38
-    - _NearFadeEnd: 6.4
-    - _NearFadeStart: 2.4
+    - _NearFadeEnd: 4.8
+    - _NearFadeStart: 1.6
     - _NoiseContrast: 1.14
     - _VerticalSoftness: 0.48
     m_Colors:
     - _FlashlightTint: {r: 0.86, g: 0.82, b: 0.74, a: 1}
-    - _FogColor: {r: 0.135, g: 0.15, b: 0.172, a: 0.26}
+    - _FogColor: {r: 0.135, g: 0.15, b: 0.172, a: 0.28}
     - _ScrollSpeed1: {r: 0.042, g: 0.01, b: 0.9, a: 0}
     - _ScrollSpeed2: {r: -0.028, g: 0.018, b: 1.35, a: 0}
   m_BuildTextureStacks: []
