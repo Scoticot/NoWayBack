@@ -40,6 +40,7 @@ MonoBehaviour:
   components:
   - {fileID: 8201795165875992047}
   - {fileID: -8405253281034835468}
+  - {fileID: 0}
 --- !u!114 &8201795165875992047
 MonoBehaviour:
   m_ObjectHideFlags: 3
