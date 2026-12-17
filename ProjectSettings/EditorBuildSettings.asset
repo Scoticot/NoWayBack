@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DeepForestLocation.unity
     guid: 531546f88eb1fbb44a9843f08e785e80
+  - enabled: 1
+    path: Assets/Scenes/RedForestNightmare.unity
+    guid: 33ca3eafe85399f4eba9451a86cad8ed
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

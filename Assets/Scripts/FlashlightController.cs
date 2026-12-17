@@ -24,6 +24,16 @@ namespace NoWayBack
         private float _frameSpiritProximity;
         private float _smoothedSpiritProximity;
 
+        public bool IsOn => _isOn;
+        public Transform LightTransform => flashlight != null ? flashlight.transform : transform;
+
+        public void ForceState(bool on)
+        {
+            _isOn = on;
+            if (flashlight != null)
+                flashlight.enabled = on;
+        }
+
         private void Awake()
         {
             Instance = this;
