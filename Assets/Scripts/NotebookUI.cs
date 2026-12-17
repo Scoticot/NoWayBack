@@ -54,6 +54,10 @@ namespace NoWayBack
         [SerializeField] private GameObject mapRoot;
         [SerializeField] private RawImage mapDisplay;
         [SerializeField] private Texture2D foresterMapTexture;
+        [Header("Live Brass Compass (Map Tab)")]
+        [SerializeField] private GameObject compassRoot;
+        [SerializeField] private RectTransform compassNeedleRect;
+        [SerializeField] private TextMeshProUGUI compassBearingText;
         [SerializeField] private Button prevPageBtn;
         [SerializeField] private Button nextPageBtn;
         [SerializeField] private Button closeBtn;
@@ -229,6 +233,9 @@ namespace NoWayBack
                     book3DRoot.gameObject.SetActive(visible);
             }
 
+            if (_isOpen && _currentTab == 3 && _hasMap && _player != null)
+                UpdateLiveCompass();
+
             var kb = Keyboard.current;
             if (kb == null) return;
 
@@ -331,6 +338,7 @@ namespace NoWayBack
             if (tornOverlay != null) tornOverlay.SetActive(false);
             if (mapRoot != null) mapRoot.SetActive(false);
             if (mapDisplay != null) mapDisplay.gameObject.SetActive(false);
+            if (compassRoot != null) compassRoot.SetActive(false);
 
             string lHead = "", lBody = "", rHead = "", rBody = "";
 
@@ -433,11 +441,11 @@ namespace NoWayBack
                 else
                 {
                     lHead = "Карта лесника";
-                    rHead = "Маршрут к вышке";
-                    rBody = "Онлайн-метки нет — ориентируйтесь по тропам и пометкам лесника.\n\n" +
-                            "[x] Хижина лесника\n" +
-                            "(O) <mark=#4CAF5055>Сторожевая вышка — там дежурит его знакомый, у него есть связь.</mark>\n\n" +
-                            "<i>Приписка на полях:\n«Если начнётся чертовщина — иди по старой северной тропе прямо к вышке.»</i>";
+                    rHead = "Компас и путь";
+                    rBody = "<size=88%>Онлайн-метки нет — сверяйтесь с компасом:\n" +
+                            "<b>(1) Столб</b> — <mark=#4CAF5055>левее (СЗ)</mark>, справа капканы\n" +
+                            "<b>(2) Камень с меткой</b> — <mark=#4CAF5055>правее (СВ) в гору</mark>\n" +
+                            "<b>(O) Вышка</b> — красный маяк наверху</size>";
 
                     if (mapDisplay != null && foresterMapTexture != null)
                     {
@@ -449,6 +457,12 @@ namespace NoWayBack
                     {
                         lBody = "Чёрный Лог. Маршрут от хижины лесника на север — к его знакомому на сторожевой вышке.";
                         mapRoot.SetActive(true);
+                    }
+
+                    if (compassRoot != null)
+                    {
+                        compassRoot.SetActive(true);
+                        UpdateLiveCompass(true);
                     }
                 }
             }
@@ -478,6 +492,45 @@ namespace NoWayBack
             if (rightBodyText != null) rightBodyText.text = rBody;
 
             SetArrows(_pageIndex, GetCurrentTabPageCount());
+        }
+
+        private void UpdateLiveCompass(bool instant = false)
+        {
+            if (_player == null) return;
+            float yaw = Mathf.Repeat(_player.transform.eulerAngles.y, 360f);
+
+            if (compassNeedleRect != null)
+            {
+                // World +Z = North (0 deg). Turning right (+yaw) puts North to the player's left (+Z CCW in UI).
+                float wobble = instant ? 0f : Mathf.Sin(Time.unscaledTime * 3.4f) * 1.4f;
+                Quaternion target = Quaternion.Euler(0f, 0f, yaw + wobble);
+                compassNeedleRect.localRotation = instant
+                    ? target
+                    : Quaternion.Slerp(compassNeedleRect.localRotation, target, Time.unscaledDeltaTime * 9f);
+            }
+
+            if (compassBearingText != null)
+            {
+                string dirLabel = YawToRussianCompass(yaw);
+                compassBearingText.text = $"Вы смотрите: <b>{dirLabel}</b> ({Mathf.RoundToInt(yaw)}°)\n<size=80%>Красная стрелка — на Север (С)</size>";
+            }
+        }
+
+        private static string YawToRussianCompass(float yaw)
+        {
+            int sector = Mathf.RoundToInt(yaw / 45f) % 8;
+            switch (sector)
+            {
+                case 0: return "С (Север)";
+                case 1: return "СВ (Северо-Восток)";
+                case 2: return "В (Восток)";
+                case 3: return "ЮВ (Юго-Восток)";
+                case 4: return "Ю (Юг)";
+                case 5: return "ЮЗ (Юго-Запад)";
+                case 6: return "З (Запад)";
+                case 7: return "СЗ (Северо-Запад)";
+                default: return "С";
+            }
         }
 
         private void SetArrows(int index, int total)

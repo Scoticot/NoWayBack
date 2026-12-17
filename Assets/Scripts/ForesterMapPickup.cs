@@ -9,14 +9,14 @@ namespace NoWayBack
     /// </summary>
     public class ForesterMapPickup : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string prompt = "Взять карту лесника";
-        [SerializeField] private string noteTitle = "Карта лесника";
+        [SerializeField] private string prompt = "Взять карту и компас лесника";
+        [SerializeField] private string noteTitle = "Карта и компас лесника";
         [TextArea(3, 8)]
         [SerializeField] private string noteBody =
-            "На столе рядом с оборвавшимся дневником нашлась потрёпанная карта лесника.\n\n" +
-            "<mark=#4CAF5055>На ней отмечена старая северная тропа к сторожевой вышке — там дежурит его знакомый, у которого есть связь. Откройте карту [M], чтобы сверить маршрут.</mark>";
+            "На столе рядом с оборвавшимся дневником нашлись потрёпанная карта лесника и его латунный компас.\n\n" +
+            "<mark=#4CAF5055>На карте отмечены развилки до сторожевой вышки: у сломанного столба брать левее (СЗ), а у камня с красной меткой — правее (СВ) в гору. Откройте [M], чтобы свериться с картой и компасом.</mark>";
         [SerializeField] private string subtitleAfterPickup =
-            "Карта лесника... На ней отмечена дорога к его знакомому на сторожевой вышке. [M — открыть карту]";
+            "Карта и компас лесника... На ней отмечены развилки до вышки. [M — открыть карту и компас]";
 
         private bool _picked;
 
