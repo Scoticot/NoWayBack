@@ -7428,7 +7428,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 46222745032822390, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 16.05
+      value: 16.12
       objectReference: {fileID: 0}
     - target: {fileID: 46222745032822390, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -7436,7 +7436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 262323187831055257, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Range
-      value: 55
+      value: 3.15
       objectReference: {fileID: 0}
     - target: {fileID: 262323187831055257, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Color.b
@@ -7448,7 +7448,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 262323187831055257, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Intensity
-      value: 105
+      value: 42
+      objectReference: {fileID: 0}
+    - target: {fileID: 262323187831055257, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_Shadows.m_Bias
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 262323187831055257, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2839347167130294011, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Enabled
@@ -7515,6 +7523,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8706314942071772381, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8706314942071772381, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       propertyPath: m_Materials.Array.size
       value: 10
       objectReference: {fileID: 0}
@@ -7554,8 +7566,13 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[9]'
       value: 
       objectReference: {fileID: 2100000, guid: 132fbe5435647ac45a7df42b50a37779, type: 2}
+    - target: {fileID: 9048594224630692783, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 1200718230679225849, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8370721783028818450, guid: 77a7499278e86104ab27ebacce643ad8, type: 3}
       insertIndex: -1
@@ -311932,11 +311949,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.WatchtowerBeaconPulse
   beaconLight: {fileID: 1919554314}
   haloBillboard: {fileID: 1847576945}
-  minIntensity: 68
-  maxIntensity: 135
+  minIntensity: 18
+  maxIntensity: 48
   pulseSpeed: 1.85
-  minHaloScale: 5.4
-  maxHaloScale: 7.6
+  minHaloScale: 3.6
+  maxHaloScale: 5.2
 --- !u!1001 &1920576927
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -325711,9 +325728,11 @@ MonoBehaviour:
   redVignetteColor: {r: 0.58, g: 0.015, b: 0.015, a: 1}
   redVignetteIntensity: 0.45
   redVignetteSmoothness: 0.55
+  madnessChromaticIntensity: 0.28
   vignetteFadeDuration: 0.9
   pulseAmplitude: 0.024
   pulseSpeed: 1.65
+  darkCabinHint: "\u0412\u043D\u0443\u0442\u0440\u0438 \u0442\u0435\u043C\u043D\u043E... \u0423 \u0434\u0432\u0435\u0440\u0438 \u043D\u0430 \u0441\u0442\u0435\u043D\u0435 \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u0432\u044B\u043A\u043B\u044E\u0447\u0430\u0442\u0435\u043B\u044C."
   maxSightDistance: 8.5
   frightenedLines:
   - "\u0413\u043E\u0441\u043F\u043E\u0434\u0438... \u0427\u0422\u041E \u042D\u0422\u041E?! \u041D\u0435\u0442, \u043D\u0435\u0442, \u043D\u0435\u0442..."

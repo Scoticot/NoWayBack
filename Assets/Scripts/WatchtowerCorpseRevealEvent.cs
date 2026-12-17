@@ -22,13 +22,17 @@ namespace NoWayBack
         [SerializeField] private Renderer watchtowerStructureRenderer;
         [SerializeField] private Transform corpseTarget;
 
-        [Header("Persistent Red Vignette (-20% intensity)")]
+        [Header("Persistent Red Vignette & Madness (-20% intensity)")]
         [SerializeField] private Color redVignetteColor = new Color(0.58f, 0.015f, 0.015f, 1f);
         [SerializeField] private float redVignetteIntensity = 0.45f; // 20% lower than 0.56
         [SerializeField] private float redVignetteSmoothness = 0.55f;
+        [SerializeField] private float madnessChromaticIntensity = 0.28f;
         [SerializeField] private float vignetteFadeDuration = 0.9f;
-        [SerializeField] private float pulseAmplitude = 0.024f;
+        [SerializeField] private float pulseAmplitude = 0.026f;
         [SerializeField] private float pulseSpeed = 1.65f;
+
+        [Header("Dark Cabin Door Hint")]
+        [SerializeField] private string darkCabinHint = "Внутри темно... У двери на стене должен быть выключатель.";
 
         [Header("Corpse Sight Detection")]
         [SerializeField] private float maxSightDistance = 8.5f;
@@ -48,6 +52,7 @@ namespace NoWayBack
         public Color CurrentVignetteColor => (_vignetteActive && _vignette != null) ? _vignette.color.value : Color.clear;
 
         private bool _lightsTriggered;
+        private bool _doorHintShown;
         private bool _corpseSeen;
         private float _vignetteBlend;
         private bool _vignetteActive;
@@ -55,6 +60,7 @@ namespace NoWayBack
         private Volume _runtimeVolume;
         private VolumeProfile _runtimeProfile;
         private Vignette _vignette;
+        private ChromaticAberration _chromatic;
 
         private Material _lampGlowMatInstance;
         private Color _origLampBaseColor = Color.white;
@@ -179,6 +185,11 @@ namespace NoWayBack
             _vignette.smoothness.overrideState = true;
             _vignette.smoothness.value = redVignetteSmoothness;
 
+            _chromatic = _runtimeProfile.Add<ChromaticAberration>(true);
+            _chromatic.active = true;
+            _chromatic.intensity.overrideState = true;
+            _chromatic.intensity.value = 0f;
+
             _runtimeVolume.profile = _runtimeProfile;
         }
 
@@ -215,29 +226,49 @@ namespace NoWayBack
 
         private void HandleDoorToggled(bool isOpen)
         {
-            if (!isOpen || _lightsTriggered) return;
-            _lightsTriggered = true;
-            StartCoroutine(LightsAndSightRoutine());
+            // Cabin stays pitch DARK when opening the door — player flips the wall switch beside the door!
+            if (isOpen && !_lightsTriggered && !_doorHintShown && !string.IsNullOrEmpty(darkCabinHint))
+            {
+                _doorHintShown = true;
+                SubtitleUI.Instance?.Show(darkCabinHint, 3.4f);
+            }
         }
 
-        private IEnumerator LightsAndSightRoutine()
+        /// <summary>
+        /// Called by WatchtowerLightSwitch beside the cabin door.
+        /// First time the switch is flipped ON: lights flicker on, revealing the corpse and starting madness ("безумие").
+        /// Subsequent flips toggle the cabin lamps while madness remains permanently active.
+        /// </summary>
+        public void HandleLightSwitchToggled(bool turnOn)
         {
-            // Brief beat as the door begins swinging open into the dark cabin
-            yield return new WaitForSeconds(0.16f);
+            if (turnOn && !_lightsTriggered)
+            {
+                _lightsTriggered = true;
+                StartCoroutine(SwitchOnAndMadnessRoutine());
+                return;
+            }
 
-            // Electrical switch click + sudden light flicker ON
-            ProceduralAudioManager.Instance?.PlayFlashlightClick(true);
+            SetInteriorLightsState(turnOn, 1.0f);
+        }
+
+        private IEnumerator SwitchOnAndMadnessRoutine()
+        {
+            // Sudden harsh fluorescent/incandescent flicker ON
             SetInteriorLightsState(true, 1.0f);
             yield return new WaitForSeconds(0.08f);
-            SetInteriorLightsState(true, 0.25f);
+            SetInteriorLightsState(true, 0.22f);
             yield return new WaitForSeconds(0.07f);
-            SetInteriorLightsState(true, 1.12f);
+            SetInteriorLightsState(true, 1.15f);
             yield return new WaitForSeconds(0.06f);
             SetInteriorLightsState(true, 1.0f);
 
-            // Wait until the player actually looks at / sees the mauled corpse on the watchtower floor!
-            while (!IsPlayerSeeingCorpse())
+            // Trigger madness immediately once Daniel glances at the corpse (or after 1.1s so flipping the switch always starts madness!)
+            float wait = 0f;
+            while (!IsPlayerSeeingCorpse() && wait < 1.15f)
+            {
+                wait += Time.deltaTime;
                 yield return null;
+            }
 
             TriggerCorpseShock();
         }
@@ -330,6 +361,12 @@ namespace NoWayBack
             _vignette.color.value = redVignetteColor;
             _vignette.intensity.value = Mathf.Clamp01(redVignetteIntensity * eased + pulse);
             _vignette.smoothness.value = redVignetteSmoothness;
+
+            if (_chromatic != null)
+            {
+                float cPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (pulseSpeed * 1.4f));
+                _chromatic.intensity.value = madnessChromaticIntensity * eased * (0.72f + 0.28f * cPulse);
+            }
         }
     }
 }
