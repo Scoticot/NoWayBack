@@ -35,8 +35,8 @@ namespace NoWayBack
 
         [Header("3D Book Model & Smooth Open Animation")]
         [SerializeField] private Transform book3DRoot;
-        [SerializeField] private Vector3 openLocalPos = new Vector3(0.015f, -0.005f, 0.42f);
-        [SerializeField] private Vector3 closedLocalPos = new Vector3(0.015f, -0.45f, 0.36f);
+        [SerializeField] private Vector3 openLocalPos = new Vector3(0.022f, -0.004f, 0.315f);
+        [SerializeField] private Vector3 closedLocalPos = new Vector3(0.022f, -0.45f, 0.30f);
         [SerializeField] private Vector3 openLocalEuler = new Vector3(0f, 180f, 0f);
         [SerializeField] private Vector3 closedLocalEuler = new Vector3(35f, 180f, 0f);
         [SerializeField] private MeshRenderer[] tab3DRenderers;
