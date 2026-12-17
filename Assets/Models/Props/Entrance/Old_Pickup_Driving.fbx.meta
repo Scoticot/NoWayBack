@@ -3,7 +3,42 @@ guid: f24091e8fccc4a44ab412d1cf392d2ff
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_HeadlightGlow
+    second: {fileID: 2100000, guid: 0ec7964f72f3b5a43a48d266974ad54a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_PickupChrome
+    second: {fileID: 2100000, guid: 808f733623854d343880d8a06a2748db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_PickupDark
+    second: {fileID: 2100000, guid: 598677dd9492cec4ba4fd5a5f3410b70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_PickupGlass
+    second: {fileID: 2100000, guid: 278a5ea13253f854d8e61bd2bcea780d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_PickupPaint
+    second: {fileID: 2100000, guid: 89e62ae8625b71e41a5f3e6d25edf9a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_TaillightGlow
+    second: {fileID: 2100000, guid: 3c48e52ed35bd6e47a53d67fda9337c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_TurnSignal
+    second: {fileID: 2100000, guid: fa18173f3abe58b4ba350a1f745e85a0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

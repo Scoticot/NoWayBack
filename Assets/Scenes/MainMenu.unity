@@ -2537,7 +2537,7 @@ Transform:
   m_GameObject: {fileID: 217096457}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000000074505797, y: 0.9862857, z: -0.16504763, w: -0.000000059604638}
-  m_LocalPosition: {x: -0.7400002, y: 0.8652561, z: -2.560001}
+  m_LocalPosition: {x: -0.61, y: 0.69, z: -2.38}
   m_LocalScale: {x: 1, y: 1, z: 0.99999994}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7060,27 +7060,27 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 598677dd9492cec4ba4fd5a5f3410b70, type: 2}
+      objectReference: {fileID: 2100000, guid: 89e62ae8625b71e41a5f3e6d25edf9a9, type: 2}
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 89e62ae8625b71e41a5f3e6d25edf9a9, type: 2}
+      objectReference: {fileID: 2100000, guid: 598677dd9492cec4ba4fd5a5f3410b70, type: 2}
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 808f733623854d343880d8a06a2748db, type: 2}
+      objectReference: {fileID: 2100000, guid: 0ec7964f72f3b5a43a48d266974ad54a, type: 2}
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
-      objectReference: {fileID: 2100000, guid: e88664eb9bc4571468a4d77bd00c261f, type: 2}
+      objectReference: {fileID: 2100000, guid: fa18173f3abe58b4ba350a1f745e85a0, type: 2}
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[4]'
       value: 
-      objectReference: {fileID: 2100000, guid: 278a5ea13253f854d8e61bd2bcea780d, type: 2}
+      objectReference: {fileID: 2100000, guid: 808f733623854d343880d8a06a2748db, type: 2}
     - target: {fileID: -7511558181221131132, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[5]'
       value: 
-      objectReference: {fileID: 2100000, guid: 3c48e52ed35bd6e47a53d67fda9337c0, type: 2}
+      objectReference: {fileID: 2100000, guid: 278a5ea13253f854d8e61bd2bcea780d, type: 2}
     - target: {fileID: -5298041352971934448, guid: f24091e8fccc4a44ab412d1cf392d2ff, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -8654,7 +8654,7 @@ MonoBehaviour:
   - {fileID: 574867738}
   - {fileID: 574867737}
   - {fileID: 574867736}
-  wheelRadius: 0.4
+  wheelRadius: 0.365
   wheelSpinAxis: {x: -1, y: 0, z: 0}
   roadContainer: {fileID: 1518191795}
   guardrailContainer: {fileID: 1826009615}
@@ -12605,7 +12605,7 @@ Transform:
   m_GameObject: {fileID: 1083672055}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000000074505797, y: 0.9862857, z: -0.16504763, w: -0.000000059604638}
-  m_LocalPosition: {x: 0.7400003, y: 0.8652561, z: -2.560001}
+  m_LocalPosition: {x: 0.61, y: 0.69, z: -2.38}
   m_LocalScale: {x: 1, y: 1, z: 0.99999994}
   m_ConstrainProportionsScale: 0
   m_Children:
