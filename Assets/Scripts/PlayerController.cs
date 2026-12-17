@@ -31,6 +31,11 @@ namespace NoWayBack
         public bool ControlsLocked { get; set; }
         public Transform CameraPivot => cameraPivot;
 
+        public void SetMouseSensitivity(float sens)
+        {
+            mouseSensitivity = Mathf.Clamp(sens, 0.02f, 1.0f);
+        }
+
         private CharacterController _cc;
         private float _pitch;
         private float _verticalVelocity;

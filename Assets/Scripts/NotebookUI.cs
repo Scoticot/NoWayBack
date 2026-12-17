@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -59,6 +60,14 @@ namespace NoWayBack
         [SerializeField] private GameObject compassRoot;
         [SerializeField] private RectTransform compassNeedleRect;
         [SerializeField] private TextMeshProUGUI compassBearingText;
+        [Header("In-Diary Settings Tab (Tab 4)")]
+        [SerializeField] private GameObject settingsRoot;
+        [SerializeField] private Slider volumeSlider;
+        [SerializeField] private TextMeshProUGUI volumeValueText;
+        [SerializeField] private Slider sensSlider;
+        [SerializeField] private TextMeshProUGUI sensValueText;
+        [SerializeField] private Toggle fullscreenToggle;
+        [SerializeField] private Button mainMenuBtn;
         [SerializeField] private Button prevPageBtn;
         [SerializeField] private Button nextPageBtn;
         [SerializeField] private Button closeBtn;
@@ -69,7 +78,7 @@ namespace NoWayBack
         private bool _hasMap;
         private bool _hasCompass;
         private bool _isOpen;
-        // 0 = Справочник, 1 = Заметки, 2 = Фотоулики, 3 = Карта, 4 = Управление
+        // 0 = Заметки, 1 = Фотоулики, 2 = Карта, 3 = Управление, 4 = Настройки
         private int _currentTab;
         private int _pageIndex;
         private float _openLerp;
@@ -137,6 +146,85 @@ namespace NoWayBack
                 closeBtn.onClick.RemoveAllListeners();
                 closeBtn.onClick.AddListener(() => ToggleNotebook(false, _currentTab));
             }
+            WireSettingsControls();
+        }
+
+        private void WireSettingsControls()
+        {
+            if (volumeSlider != null)
+            {
+                float vol = PlayerPrefs.GetFloat(MainMenuController.MasterVolumePrefKey, AudioListener.volume);
+                volumeSlider.minValue = 0f;
+                volumeSlider.maxValue = 1f;
+                volumeSlider.SetValueWithoutNotify(vol);
+                UpdateVolumeText(vol);
+                volumeSlider.onValueChanged.RemoveAllListeners();
+                volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
+            }
+            if (sensSlider != null)
+            {
+                float sens = PlayerPrefs.GetFloat(MainMenuController.MouseSensPrefKey, 0.16f);
+                sensSlider.minValue = 0.04f;
+                sensSlider.maxValue = 0.45f;
+                sensSlider.SetValueWithoutNotify(sens);
+                UpdateSensText(sens);
+                sensSlider.onValueChanged.RemoveAllListeners();
+                sensSlider.onValueChanged.AddListener(OnSensChanged);
+            }
+            if (fullscreenToggle != null)
+            {
+                fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+                fullscreenToggle.onValueChanged.RemoveAllListeners();
+                fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
+            }
+            if (mainMenuBtn != null)
+            {
+                mainMenuBtn.onClick.RemoveAllListeners();
+                mainMenuBtn.onClick.AddListener(OnReturnToMainMenu);
+            }
+        }
+
+        private void OnVolumeChanged(float v)
+        {
+            AudioListener.volume = v;
+            PlayerPrefs.SetFloat(MainMenuController.MasterVolumePrefKey, v);
+            PlayerPrefs.Save();
+            UpdateVolumeText(v);
+        }
+
+        private void UpdateVolumeText(float v)
+        {
+            if (volumeValueText != null)
+                volumeValueText.text = $"{Mathf.RoundToInt(v * 100f)}%";
+        }
+
+        private void OnSensChanged(float s)
+        {
+            PlayerPrefs.SetFloat(MainMenuController.MouseSensPrefKey, s);
+            PlayerPrefs.Save();
+            if (_player == null) _player = FindAnyObjectByType<PlayerController>();
+            _player?.SetMouseSensitivity(s);
+            UpdateSensText(s);
+        }
+
+        private void UpdateSensText(float s)
+        {
+            if (sensValueText != null)
+                sensValueText.text = $"{s:F2}";
+        }
+
+        private void OnFullscreenChanged(bool isFull)
+        {
+            Screen.fullScreen = isFull;
+        }
+
+        private void OnReturnToMainMenu()
+        {
+            ProceduralAudioManager.Instance?.SetFootstepMoving(false, false, false);
+            PlayerController.LockCursor(false);
+            Time.timeScale = 1f;
+            if (Application.CanStreamedLevelBeLoaded("MainMenu"))
+                SceneManager.LoadScene("MainMenu");
         }
 
         public void BindUI(
@@ -163,9 +251,9 @@ namespace NoWayBack
             prevPageBtn = prevBtn;
             nextPageBtn = nextBtn;
 
-            if (tabNotes != null) tabNotes.onClick.AddListener(() => SwitchTab(1));
-            if (tabPhotos != null) tabPhotos.onClick.AddListener(() => SwitchTab(2));
-            if (tabMap != null) tabMap.onClick.AddListener(() => SwitchTab(3));
+            if (tabNotes != null) tabNotes.onClick.AddListener(() => SwitchTab(0));
+            if (tabPhotos != null) tabPhotos.onClick.AddListener(() => SwitchTab(1));
+            if (tabMap != null) tabMap.onClick.AddListener(() => SwitchTab(2));
             if (prevPageBtn != null) prevPageBtn.onClick.AddListener(() => TurnPage(-1));
             if (nextPageBtn != null) nextPageBtn.onClick.AddListener(() => TurnPage(1));
 
@@ -177,7 +265,7 @@ namespace NoWayBack
             _hasMap = true;
             PlayerPrefs.SetInt(HasMapPrefKey, 1);
             PlayerPrefs.Save();
-            if (_isOpen && _currentTab == 3) RefreshView();
+            if (_isOpen && _currentTab == 2) RefreshView();
         }
 
         public void GiveCompass()
@@ -185,7 +273,7 @@ namespace NoWayBack
             _hasCompass = true;
             PlayerPrefs.SetInt(HasCompassPrefKey, 1);
             PlayerPrefs.Save();
-            if (_isOpen && _currentTab == 3) RefreshView();
+            if (_isOpen && _currentTab == 2) RefreshView();
         }
 
         public void AddNote(string title, string body)
@@ -205,11 +293,11 @@ namespace NoWayBack
 
             if (openImmediately)
             {
-                ToggleNotebook(true, 1);
+                ToggleNotebook(true, 0);
                 _pageIndex = _notes.Count - 1;
                 RefreshView();
             }
-            else if (_isOpen && _currentTab == 1)
+            else if (_isOpen && _currentTab == 0)
             {
                 RefreshView();
             }
@@ -218,7 +306,7 @@ namespace NoWayBack
         public void OpenNoteByTitle(string title)
         {
             int idx = _notes.FindIndex(n => n.Title == title);
-            ToggleNotebook(true, 1);
+            ToggleNotebook(true, 0);
             if (idx >= 0)
             {
                 _pageIndex = idx;
@@ -229,7 +317,7 @@ namespace NoWayBack
         public void AddPhoto(string title, string comment, Texture2D tex, bool isTorn)
         {
             _photos.Add(new PhotoEntry { Title = title, Comment = comment, Texture = tex, IsTorn = isTorn });
-            if (_isOpen && _currentTab == 2) RefreshView();
+            if (_isOpen && _currentTab == 1) RefreshView();
         }
 
         private void Update()
@@ -246,7 +334,7 @@ namespace NoWayBack
                     book3DRoot.gameObject.SetActive(visible);
             }
 
-            if (_isOpen && _currentTab == 3 && _hasCompass && _player != null)
+            if (_isOpen && _currentTab == 2 && _hasCompass && _player != null)
                 UpdateLiveCompass();
 
             var kb = Keyboard.current;
@@ -261,13 +349,13 @@ namespace NoWayBack
             }
             else if (kb.mKey.wasPressedThisFrame)
             {
-                if (_isOpen && _currentTab == 3)
-                    ToggleNotebook(false, 3);
+                if (_isOpen && _currentTab == 2)
+                    ToggleNotebook(false, 2);
                 else
                 {
                     if (!_hasMap && !_hasCompass)
                         SubtitleUI.Instance?.Show("У меня нет карты этих мест... Нужно найти ориентиры.", 3.0f);
-                    ToggleNotebook(true, 3);
+                    ToggleNotebook(true, 2);
                 }
             }
             else if (_isOpen && kb.escapeKey.wasPressedThisFrame)
@@ -316,9 +404,9 @@ namespace NoWayBack
         {
             switch (_currentTab)
             {
-                case 0: return 2;
-                case 1: return Mathf.Max(1, _notes.Count);
-                case 2: return Mathf.Max(1, _photos.Count);
+                case 0: return Mathf.Max(1, _notes.Count);
+                case 1: return Mathf.Max(1, _photos.Count);
+                case 2: return 1;
                 case 3: return 1;
                 case 4: return 1;
                 default: return 1;
@@ -352,50 +440,22 @@ namespace NoWayBack
             if (mapRoot != null) mapRoot.SetActive(false);
             if (mapDisplay != null) mapDisplay.gameObject.SetActive(false);
             if (compassRoot != null) compassRoot.SetActive(false);
+            if (settingsRoot != null) settingsRoot.SetActive(false);
 
             string lHead = "", lBody = "", rHead = "", rBody = "";
 
-            if (_currentTab == 0) // СПРАВОЧНИК -> Дневник / Памятка Дэниела
-            {
-                if (_pageIndex == 0)
-                {
-                    lHead = "Чёрный Лог";
-                    lBody = "19 октября, ночь.\n" +
-                            "Редакция дала последний шанс — нужен живой материал о пропажах в этих лесах.\n\n" +
-                            "Что себе напоминаю:\n" +
-                            "— Не уходить далеко с тропы\n" +
-                            "— Искать зацепки и записи местных\n" +
-                            "— Проверять странные места через камеру\n" +
-                            "— Записывать всё по горячим следам";
-
-                    rHead = "На полях:";
-                    rBody = "— Если фонарик вдруг начинает мерцать — не паникуй, посмотри вокруг через объектив камеры\n\n" +
-                            "— Камера ловит то, чего не видно глазами\n\n" +
-                            "— <mark=#4CAF5044>Главные зацепки я подчёркиваю маркером</mark>";
-                }
-                else
-                {
-                    lHead = "Фотоаппарат";
-                    lBody = "Старый плёночный аппарат ещё ни разу не подводил.\n\n" +
-                            "Здесь, в глуши, он будто вторые глаза — на маленьком экранчике проявляется то, от чего наяву холодеет спина.";
-
-                    rHead = "Запомнить:";
-                    rBody = "— Снимки вклеиваю в раздел «Фотоулики»\n\n" +
-                            "— Не тратить кадры зря — снимать только аномалии\n\n" +
-                            "— И стараться не оставаться в темноте без света...";
-                }
-            }
-            else if (_currentTab == 1) // ЗАМЕТКИ
+            if (_currentTab == 0) // ЗАМЕТКИ
             {
                 if (_notes.Count == 0)
                 {
                     lHead = "Заметки";
-                    lBody = "Новых записей пока нет. Лес вокруг неестественно тихий...\n\n" +
+                    lBody = "19 октября, ночь.\n" +
+                            "Новых записей пока нет. Лес вокруг неестественно тихий...\n\n" +
                             "<mark=#4CAF5044>Нужно идти вперёд по тропе и проверять подозрительные места через камеру [Q / ПКМ].</mark>";
                     rHead = "Дэниел Холлис";
-                    rBody = "19 октября.\n\n" +
+                    rBody = "Редакция дала последний шанс — нужен живой материал о пропажах в Чёрном Логу.\n\n" +
                             "Карты этих мест у меня нет — придётся ориентироваться по тропе.\n\n" +
-                            "Говорят, глубже в чаще стоит старая хижина лесника. Попробую добраться туда.";
+                            "Говорят, глубже в чаще стоит старая хижина лесника. Начну поиски оттуда.";
                 }
                 else
                 {
@@ -416,7 +476,7 @@ namespace NoWayBack
                     }
                 }
             }
-            else if (_currentTab == 2) // ФОТОУЛИКИ
+            else if (_currentTab == 1) // ФОТОУЛИКИ
             {
                 if (_photos.Count == 0)
                 {
@@ -443,7 +503,7 @@ namespace NoWayBack
                     if (tornOverlay != null) tornOverlay.SetActive(p.IsTorn);
                 }
             }
-            else if (_currentTab == 3) // КАРТА ЛЕСНИКА И КОМПАС (подбираются отдельно в хижине!)
+            else if (_currentTab == 2) // КАРТА ЛЕСНИКА И КОМПАС
             {
                 if (!_hasMap)
                 {
@@ -477,9 +537,9 @@ namespace NoWayBack
                     UpdateLiveCompass(true);
                 }
             }
-            else // УПРАВЛЕНИЕ
+            else if (_currentTab == 3) // УПРАВЛЕНИЕ
             {
-                lHead = "Памятка";
+                lHead = "Управление";
                 lBody = "WASD — Ходьба\n" +
                         "Shift — Бег\n" +
                         "Ctrl / C — Присесть\n" +
@@ -495,6 +555,32 @@ namespace NoWayBack
                 rBody = "Личный дневник Дэниела Холлиса.\n\n" +
                         "Чёрный Лог, октябрь.\n\n" +
                         "Anomali & Scoticot.";
+            }
+            else // НАСТРОЙКИ (Tab 4 — нижняя вкладка!)
+            {
+                lHead = "Настройки";
+                lBody = "";
+                rHead = "Игра";
+                rBody = "Все изменения применяются и сохраняются автоматически.";
+
+                if (settingsRoot != null)
+                {
+                    settingsRoot.SetActive(true);
+                    if (volumeSlider != null)
+                    {
+                        float vol = PlayerPrefs.GetFloat(MainMenuController.MasterVolumePrefKey, AudioListener.volume);
+                        volumeSlider.SetValueWithoutNotify(vol);
+                        UpdateVolumeText(vol);
+                    }
+                    if (sensSlider != null)
+                    {
+                        float sens = PlayerPrefs.GetFloat(MainMenuController.MouseSensPrefKey, 0.16f);
+                        sensSlider.SetValueWithoutNotify(sens);
+                        UpdateSensText(sens);
+                    }
+                    if (fullscreenToggle != null)
+                        fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+                }
             }
 
             if (leftHeaderText != null) leftHeaderText.text = lHead;
