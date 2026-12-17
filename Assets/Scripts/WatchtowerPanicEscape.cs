@@ -102,11 +102,11 @@ namespace NoWayBack
             if (nb != null) nb.ToggleNotebook(false, 0);
             PhotoCameraController.Instance?.StowCamera();
 
-            // Lock manual input and force flashlight ON for dramatic erratic beam sweeping
+            // Lock manual input; keep flashlight dead if its battery already died at the watchtower
             _player.ControlsLocked = true;
             PlayerController.LockCursor(true);
             var flash = FlashlightController.Instance;
-            if (flash != null) flash.ForceState(true);
+            if (flash != null && !flash.IsBatteryDead) flash.ForceState(true);
 
             // Create crimson-to-black screen fade overlay
             var overlayImg = CreateOverlayImage();
