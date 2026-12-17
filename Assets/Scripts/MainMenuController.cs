@@ -189,6 +189,7 @@ namespace NoWayBack
                 {
                     PlayerPrefs.SetString(SavedScenePrefKey, firstGameScene);
                     PlayerPrefs.DeleteKey(NotebookUI.HasMapPrefKey);
+                    PlayerPrefs.DeleteKey(NotebookUI.HasCompassPrefKey);
                     PlayerPrefs.Save();
                     StartCoroutine(LoadSceneRoutine(firstGameScene));
                     break;

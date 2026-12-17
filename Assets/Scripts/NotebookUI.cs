@@ -14,6 +14,7 @@ namespace NoWayBack
     {
         public static NotebookUI Instance { get; private set; }
         public const string HasMapPrefKey = "NWB_HasForesterMap";
+        public const string HasCompassPrefKey = "NWB_HasForesterCompass";
 
         public struct NoteEntry
         {
@@ -66,6 +67,7 @@ namespace NoWayBack
         private readonly List<NoteEntry> _notes = new List<NoteEntry>();
         private readonly List<PhotoEntry> _photos = new List<PhotoEntry>();
         private bool _hasMap;
+        private bool _hasCompass;
         private bool _isOpen;
         // 0 = Справочник, 1 = Заметки, 2 = Фотоулики, 3 = Карта, 4 = Управление
         private int _currentTab;
@@ -76,13 +78,16 @@ namespace NoWayBack
         private Vector3[] _tabBaseLocalPos;
 
         public bool HasMap => _hasMap;
+        public bool HasCompass => _hasCompass;
         public static bool HasForesterMapSaved() => PlayerPrefs.GetInt(HasMapPrefKey, 0) == 1;
+        public static bool HasForesterCompassSaved() => PlayerPrefs.GetInt(HasCompassPrefKey, 0) == 1;
 
         private void Awake()
         {
             Instance = this;
             _player = FindAnyObjectByType<PlayerController>();
             _hasMap = HasForesterMapSaved();
+            _hasCompass = HasForesterCompassSaved();
 
             if (tab3DRenderers != null && tab3DRenderers.Length > 0)
             {
@@ -175,6 +180,14 @@ namespace NoWayBack
             if (_isOpen && _currentTab == 3) RefreshView();
         }
 
+        public void GiveCompass()
+        {
+            _hasCompass = true;
+            PlayerPrefs.SetInt(HasCompassPrefKey, 1);
+            PlayerPrefs.Save();
+            if (_isOpen && _currentTab == 3) RefreshView();
+        }
+
         public void AddNote(string title, string body)
         {
             AddNoteSpread(title, body, null, null, false);
@@ -233,7 +246,7 @@ namespace NoWayBack
                     book3DRoot.gameObject.SetActive(visible);
             }
 
-            if (_isOpen && _currentTab == 3 && _hasMap && _player != null)
+            if (_isOpen && _currentTab == 3 && _hasCompass && _player != null)
                 UpdateLiveCompass();
 
             var kb = Keyboard.current;
@@ -252,7 +265,7 @@ namespace NoWayBack
                     ToggleNotebook(false, 3);
                 else
                 {
-                    if (!_hasMap)
+                    if (!_hasMap && !_hasCompass)
                         SubtitleUI.Instance?.Show("У меня нет карты этих мест... Нужно найти ориентиры.", 3.0f);
                     ToggleNotebook(true, 3);
                 }
@@ -428,25 +441,17 @@ namespace NoWayBack
                     if (tornOverlay != null) tornOverlay.SetActive(p.IsTorn);
                 }
             }
-            else if (_currentTab == 3) // КАРТА ЛЕСНИКА (Kholat style — locked until picked up in cabin!)
+            else if (_currentTab == 3) // КАРТА ЛЕСНИКА И КОМПАС (подбираются отдельно в хижине!)
             {
                 if (!_hasMap)
                 {
                     lHead = "Карты нет";
                     lBody = "У меня нет карты этих мест.\n\n" +
-                            "В ночном лесу легко заблудиться — нужно держаться тропы и найти кого-то из местных, кто знает дорогу.";
-                    rHead = "Ориентиры";
-                    rBody = "<mark=#4CAF5055>Идите вперёд по узкой лесной тропе. Если удастся найти хижину лесника, там наверняка есть карта участка.</mark>";
+                            "В ночном лесу легко заблудиться — нужно держаться тропы и поискать карту у местных.";
                 }
                 else
                 {
                     lHead = "Карта лесника";
-                    rHead = "Компас и путь";
-                    rBody = "<size=88%>Онлайн-метки нет — сверяйтесь с компасом:\n" +
-                            "<b>(1) Столб</b> — <mark=#4CAF5055>левее (СЗ)</mark>, справа капканы\n" +
-                            "<b>(2) Камень с меткой</b> — <mark=#4CAF5055>правее (СВ) в гору</mark>\n" +
-                            "<b>(O) Вышка</b> — красный маяк наверху</size>";
-
                     if (mapDisplay != null && foresterMapTexture != null)
                     {
                         lBody = "";
@@ -455,15 +460,19 @@ namespace NoWayBack
                     }
                     else if (mapRoot != null)
                     {
-                        lBody = "Чёрный Лог. Маршрут от хижины лесника на север — к его знакомому на сторожевой вышке.";
+                        lBody = "";
                         mapRoot.SetActive(true);
                     }
+                }
 
-                    if (compassRoot != null)
-                    {
-                        compassRoot.SetActive(true);
-                        UpdateLiveCompass(true);
-                    }
+                // Правая страница: чистая без лишних надписей — только живой латунный компас, если подобран!
+                rHead = "Компас и путь";
+                rBody = "";
+
+                if (_hasCompass && compassRoot != null)
+                {
+                    compassRoot.SetActive(true);
+                    UpdateLiveCompass(true);
                 }
             }
             else // УПРАВЛЕНИЕ
@@ -510,10 +519,7 @@ namespace NoWayBack
             }
 
             if (compassBearingText != null)
-            {
-                string dirLabel = YawToRussianCompass(yaw);
-                compassBearingText.text = $"Вы смотрите: <b>{dirLabel}</b> ({Mathf.RoundToInt(yaw)}°)\n<size=80%>Красная стрелка — на Север (С)</size>";
-            }
+                compassBearingText.text = "";
         }
 
         private static string YawToRussianCompass(float yaw)

@@ -9,14 +9,16 @@ namespace NoWayBack
     /// </summary>
     public class ForesterMapPickup : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string prompt = "Взять карту и компас лесника";
-        [SerializeField] private string noteTitle = "Карта и компас лесника";
+        [SerializeField] private string prompt = "Снять карту со стены";
+        [SerializeField] private string noteTitle = "Карта лесника";
         [TextArea(3, 8)]
         [SerializeField] private string noteBody =
-            "На столе рядом с оборвавшимся дневником нашлись потрёпанная карта лесника и его латунный компас.\n\n" +
-            "<mark=#4CAF5055>На карте отмечены развилки до сторожевой вышки: у сломанного столба брать левее (СЗ), а у камня с красной меткой — правее (СВ) в гору. Откройте [M], чтобы свериться с картой и компасом.</mark>";
-        [SerializeField] private string subtitleAfterPickup =
-            "Карта и компас лесника... На ней отмечены развилки до вышки. [M — открыть карту и компас]";
+            "Со стены в хижине снята потрёпанная карта лесника.\n\n" +
+            "<mark=#4CAF5055>На ней отмечен маршрут от хижины до сторожевой вышки. Откройте [M], чтобы свериться с картой.</mark>";
+        [SerializeField] private string subtitleWithCompass =
+            "Карта лесника... Вместе с компасом можно найти дорогу к вышке. [M]";
+        [SerializeField] private string subtitleWithoutCompass =
+            "Карта лесника... На столе ещё лежит компас — с ним проще ориентироваться в лесу. [M]";
 
         private bool _picked;
 
@@ -40,8 +42,10 @@ namespace NoWayBack
             NotebookUI.Instance?.GiveMap();
             NotebookUI.Instance?.AddNote(noteTitle, noteBody);
 
-            if (!string.IsNullOrEmpty(subtitleAfterPickup))
-                SubtitleUI.Instance?.Show(subtitleAfterPickup, 5.5f);
+            bool hasCompass = NotebookUI.Instance != null && NotebookUI.Instance.HasCompass;
+            string line = hasCompass ? subtitleWithCompass : subtitleWithoutCompass;
+            if (!string.IsNullOrEmpty(line))
+                SubtitleUI.Instance?.Show(line, 5.5f);
 
             gameObject.SetActive(false);
         }
