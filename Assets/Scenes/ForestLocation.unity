@@ -36808,6 +36808,7 @@ GameObject:
   - component: {fileID: 202179316}
   - component: {fileID: 202179315}
   - component: {fileID: 202179314}
+  - component: {fileID: 202179319}
   m_Layer: 0
   m_Name: _Managers
   m_TagString: Untagged
@@ -36926,10 +36927,12 @@ MonoBehaviour:
   pageFlipClip: {fileID: 0}
   doorCreakClip: {fileID: 0}
   doorSlamClip: {fileID: 0}
-  ambulanceSirenClip: {fileID: 0}
+  ambulanceSirenClip: {fileID: 8300000, guid: 3c1c42b5700fdc04aaf11ddd70acd8a6, type: 3}
   cluePingClip: {fileID: 0}
   heartMonitorClip: {fileID: 0}
   horrorStingerClip: {fileID: 0}
+  jumpscareScreamClip: {fileID: 0}
+  ghostSightingClip: {fileID: 0}
 --- !u!4 &202179318
 Transform:
   m_ObjectHideFlags: 0
@@ -36945,6 +36948,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &202179319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202179313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e76e253a0e09543ad2ad5aeef2bce1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.ForestOpeningCutscene
+  pickupTransform: {fileID: 1003793796}
+  trailLookTarget: {fileID: 536134804}
+  mapAssetPrefab: {fileID: 919132149155446097, guid: 1f57b9471be3375448460cca91fee0f4, type: 3}
+  ambulanceSirenClip: {fileID: 8300000, guid: 3c1c42b5700fdc04aaf11ddd70acd8a6, type: 3}
+  sirenWorldOrigin: {x: -52, y: 4.5, z: -69}
+  sirenPeakVolume: 0.34
+  sirenLowPassHz: 1150
+  reactionLine1: "\u0421\u0438\u0440\u0435\u043D\u0430 \u0441\u043A\u043E\u0440\u043E\u0439?.. \u0412 \u0442\u0430\u043A\u043E\u0439 \u0433\u043B\u0443\u0448\u0438?"
+  reactionLine2: "\u041E\u0442\u043A\u0443\u0434\u0430 \u0435\u0439 \u0442\u0443\u0442 \u0432\u0437\u044F\u0442\u044C\u0441\u044F... \u0411\u043B\u0438\u0436\u0430\u0439\u0448\u0438\u0439 \u0433\u043E\u0440\u043E\u0434 \u0432 \u0434\u0435\u0441\u044F\u0442\u043A\u0430\u0445 \u043A\u0438\u043B\u043E\u043C\u0435\u0442\u0440\u043E\u0432 \u043E\u0442\u0441\u044E\u0434\u0430."
 --- !u!1 &202201326
 GameObject:
   m_ObjectHideFlags: 0
@@ -101705,6 +101729,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c7efd4baefc583d429d3a5740b2454bb, type: 3}
+--- !u!4 &536134804 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6861341871926553837, guid: c7efd4baefc583d429d3a5740b2454bb, type: 3}
+  m_PrefabInstance: {fileID: 536134803}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &537070262
 GameObject:
   m_ObjectHideFlags: 0
@@ -200254,6 +200283,9 @@ MonoBehaviour:
   madnessReward: 0.25
   hiddenSpiritObject: {fileID: 0}
   cameraOnlySpiritToVanish: {fileID: 2088229592}
+  requireExternalActivation: 0
+  triggersCustomScreamer: 0
+  suppressProximityHint: 0
   markerRadius: 12
 --- !u!4 &1099492707
 Transform:

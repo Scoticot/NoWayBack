@@ -53,6 +53,8 @@ namespace NoWayBack
         private AudioClip _procPaperToss;
         private AudioClip _procJumpscareScream;
         private AudioClip _procGhostSighting;
+        private AudioClip _procCarDoorOpen;
+        private AudioClip _procCarDoorSlam;
 
         private void Awake()
         {
@@ -229,6 +231,18 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(ghostSightingClip != null ? ghostSightingClip : _procGhostSighting, volume);
         }
 
+        public void PlayCarDoorOpen(float volume = 0.78f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(_procCarDoorOpen != null ? _procCarDoorOpen : _procDoor, volume);
+        }
+
+        public void PlayCarDoorSlam(float volume = 0.90f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(_procCarDoorSlam != null ? _procCarDoorSlam : _procSlam, volume);
+        }
+
         public void PlayPaperRustle(float volume = 0.72f, float pitch = -1f)
         {
             _sfxSource.pitch = pitch > 0f ? pitch : Random.Range(0.92f, 1.08f);
@@ -268,6 +282,85 @@ namespace NoWayBack
             _procPaperToss = CreateNoiseClip("ProcPaperToss", 0.18f, 650f, 0.55f);
             _procJumpscareScream = CreateJumpscareScreamClip("ProcJumpscareScream", 1.32f);
             _procGhostSighting = CreateGhostSightingClip("ProcGhostSighting", 0.85f);
+            _procCarDoorOpen = CreateCarDoorOpenClip("ProcCarDoorOpen", 0.42f);
+            _procCarDoorSlam = CreateCarDoorSlamClip("ProcCarDoorSlam", 0.34f);
+        }
+
+        private static AudioClip CreateCarDoorOpenClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(7101);
+            float pClick = 0f, pCreak = 0f;
+            float lp = 0f;
+
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float sec = (float)i / sr;
+
+                // Metallic door handle latch clack in first 65ms
+                float latch = 0f;
+                if (sec < 0.065f)
+                {
+                    float u = sec / 0.065f;
+                    pClick += 2f * Mathf.PI * Mathf.Lerp(920f, 340f, u) / sr;
+                    float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    latch = (Mathf.Sin(pClick) * 0.65f + raw * 0.45f) * Mathf.Exp(-u * 6.5f);
+                }
+
+                // Subtle old rusty pickup hinge creak (0.08s..0.38s)
+                float creak = 0f;
+                if (sec > 0.07f)
+                {
+                    float u = Mathf.Clamp01((sec - 0.07f) / 0.32f);
+                    float hz = Mathf.Lerp(210f, 285f, Mathf.Sin(u * Mathf.PI)) + Mathf.Sin(sec * 42f) * 14f;
+                    pCreak += 2f * Mathf.PI * hz / sr;
+                    float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    lp = Mathf.Lerp(lp, raw, 0.12f);
+                    creak = (Mathf.Sin(pCreak) * 0.25f + lp * 0.20f) * Mathf.Sin(u * Mathf.PI);
+                }
+
+                data[i] = Mathf.Clamp((latch * 0.85f + creak * 0.42f), -0.9f, 0.9f);
+            }
+
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateCarDoorSlamClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(7102);
+            float pThump = 0f, pLatch = 0f;
+            float lp = 0f;
+
+            for (int i = 0; i < samples; i++)
+            {
+                float sec = (float)i / sr;
+                float t = (float)i / samples;
+
+                // Heavy hollow steel car door thump (125Hz -> 48Hz)
+                pThump += 2f * Mathf.PI * Mathf.Lerp(130f, 46f, Mathf.Pow(t, 0.45f)) / sr;
+                float thump = Mathf.Sin(pThump) * Mathf.Exp(-sec * 16f) * 0.95f;
+
+                // Crisp double-click latch lock right at impact
+                pLatch += 2f * Mathf.PI * Mathf.Lerp(640f, 240f, t) / sr;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = Mathf.Lerp(lp, raw, 0.24f);
+                float metallic = (Mathf.Sin(pLatch) * 0.35f + lp * 0.65f) * Mathf.Exp(-sec * 24f);
+
+                float attack = Mathf.Clamp01(sec / 0.004f);
+                data[i] = Mathf.Clamp((thump + metallic) * attack * 0.95f, -0.95f, 0.95f);
+            }
+
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip CreateJumpscareScreamClip(string name, float duration)
