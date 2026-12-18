@@ -28,6 +28,8 @@ namespace NoWayBack
 
         [Header("Proximity Interference (Flashlight Flicker)")]
         [SerializeField] private float markerRadius = 12f;
+        [SerializeField] private string customProximityHint = "";
+        [SerializeField] private float photoStingerVolume = 0f;
 
         public bool AlreadyPhotographed { get; private set; }
         public bool IsClueActive => !requireExternalActivation || _externallyActivated;
@@ -97,11 +99,12 @@ namespace NoWayBack
                 if (!suppressProximityHint && !_markerHintShown && dist <= markerRadius * 0.65f)
                 {
                     _markerHintShown = true;
-                    SubtitleUI.Instance?.Show(
-                        hasSpirit
+                    string hint = !string.IsNullOrEmpty(customProximityHint)
+                        ? customProximityHint
+                        : (hasSpirit
                             ? "Фонарик барахлит... Здесь что-то есть. Надо проверить через фотоаппарат [Q / ПКМ]."
-                            : "Здесь что-то важное. Надо достать фотоаппарат [Q / ПКМ].",
-                        4.0f);
+                            : "Здесь что-то важное. Надо достать фотоаппарат [Q / ПКМ].");
+                    SubtitleUI.Instance?.Show(hint, 4.2f);
                 }
             }
         }
@@ -136,6 +139,9 @@ namespace NoWayBack
 
             if (!triggersCustomScreamer)
             {
+                if (photoStingerVolume > 0.01f)
+                    ProceduralAudioManager.Instance?.PlayHorrorStinger(photoStingerVolume);
+
                 if (tearsPhotoAndTriggersMadness)
                 {
                     SanityDirector.Instance?.TriggerMadnessEvent();
