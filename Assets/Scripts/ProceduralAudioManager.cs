@@ -55,6 +55,7 @@ namespace NoWayBack
         private AudioClip _procGhostSighting;
         private AudioClip _procCarDoorOpen;
         private AudioClip _procCarDoorSlam;
+        private AudioClip _procPadlockRattle;
 
         private void Awake()
         {
@@ -243,6 +244,12 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(_procCarDoorSlam != null ? _procCarDoorSlam : _procSlam, volume);
         }
 
+        public void PlayPadlockRattle(float volume = 0.88f)
+        {
+            _sfxSource.pitch = Random.Range(0.95f, 1.06f);
+            _sfxSource.PlayOneShot(_procPadlockRattle != null ? _procPadlockRattle : _procClick, volume);
+        }
+
         public void PlayPaperRustle(float volume = 0.72f, float pitch = -1f)
         {
             _sfxSource.pitch = pitch > 0f ? pitch : Random.Range(0.92f, 1.08f);
@@ -284,6 +291,48 @@ namespace NoWayBack
             _procGhostSighting = CreateGhostSightingClip("ProcGhostSighting", 0.85f);
             _procCarDoorOpen = CreateCarDoorOpenClip("ProcCarDoorOpen", 0.42f);
             _procCarDoorSlam = CreateCarDoorSlamClip("ProcCarDoorSlam", 0.34f);
+            _procPadlockRattle = CreatePadlockRattleClip("ProcPadlockRattle", 0.38f);
+        }
+
+        private static AudioClip CreatePadlockRattleClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(8421);
+            float p1 = 0f, p2 = 0f, p3 = 0f;
+            float prev = 0f;
+
+            // Three short metallic chain/padlock clank bursts
+            float[] burstTimes = new[] { 0.0f, 0.11f, 0.22f };
+            float[] burstGains = new[] { 1.0f, 0.78f, 0.55f };
+
+            for (int i = 0; i < samples; i++)
+            {
+                float sec = (float)i / sr;
+                float env = 0f;
+                for (int b = 0; b < burstTimes.Length; b++)
+                {
+                    float dt = sec - burstTimes[b];
+                    if (dt >= 0f && dt < 0.11f)
+                        env += Mathf.Exp(-dt * 42f) * burstGains[b];
+                }
+
+                // Inharmonic cold steel ringing frequencies + crisp metal click transient
+                p1 += 2f * Mathf.PI * 1180f / sr;
+                p2 += 2f * Mathf.PI * 2410f / sr;
+                p3 += 2f * Mathf.PI * 3690f / sr;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                float hp = raw - prev * 0.85f;
+                prev = raw;
+
+                float metal = Mathf.Sin(p1) * 0.42f + Mathf.Sin(p2) * 0.34f + Mathf.Sin(p3) * 0.22f + hp * 0.38f;
+                data[i] = Mathf.Clamp(metal * env * 0.65f, -0.92f, 0.92f);
+            }
+
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip CreateCarDoorOpenClip(string name, float duration)

@@ -38,9 +38,16 @@ namespace NoWayBack
             }
 
             IInteractable target = null;
-            if (Physics.Raycast(_cam.transform.position, _cam.transform.forward, out RaycastHit hit, interactDistance))
+            var hits = Physics.RaycastAll(_cam.transform.position, _cam.transform.forward, interactDistance, ~0, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            for (int i = 0; i < hits.Length; i++)
             {
-                target = hit.collider.GetComponentInParent<IInteractable>();
+                var col = hits[i].collider;
+                if (col == null) continue;
+                if (_player != null && col.transform.IsChildOf(_player.transform)) continue;
+
+                target = col.GetComponentInParent<IInteractable>();
+                break;
             }
 
             if (promptText != null)
