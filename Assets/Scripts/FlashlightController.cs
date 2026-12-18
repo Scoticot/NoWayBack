@@ -30,6 +30,7 @@ namespace NoWayBack
         public bool IsOn => _isOn && !_batteryDead;
         public bool IsBatteryDead => _batteryDead;
         public float BatteryLevel => _batteryDead ? 0f : _batteryLevel;
+        public float CutsceneIntensityScale { get; set; } = 1f;
         public Transform LightTransform => flashlight != null ? flashlight.transform : transform;
 
         public void ForceState(bool on, bool ignoreDeadBattery = false)
@@ -188,7 +189,7 @@ namespace NoWayBack
                 if (noise > flickerThreshold) intensityMul *= 0.35f;
             }
 
-            flashlight.intensity = baseIntensity * intensityMul;
+            flashlight.intensity = baseIntensity * intensityMul * Mathf.Clamp01(CutsceneIntensityScale);
         }
     }
 }

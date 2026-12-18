@@ -343,6 +343,10 @@ namespace NoWayBack
             if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueOpen)
                 return;
 
+            // Block opening the diary during cutscenes / transitions while player controls are locked
+            if (!_isOpen && _player != null && _player.ControlsLocked)
+                return;
+
             if (kb.tabKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame)
             {
                 ToggleNotebook(!_isOpen, _currentTab);

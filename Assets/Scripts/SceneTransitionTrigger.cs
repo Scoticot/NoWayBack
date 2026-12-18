@@ -13,8 +13,10 @@ namespace NoWayBack
     {
         [Header("Target Scene")]
         [SerializeField] private string nextSceneName = "DeepForestLocation";
-        [SerializeField] private float fadeDuration = 1.0f;
+        [SerializeField] private float fadeDuration = 1.15f;
+        [SerializeField] private float holdBlackDuration = 0.85f;
         [SerializeField] private string transitionSubtitle = "";
+        [SerializeField] private bool triggerMapThrowCutscene = true;
 
         private bool _triggered;
 
@@ -43,6 +45,11 @@ namespace NoWayBack
             var pc = FindAnyObjectByType<PlayerController>();
             if (pc != null) pc.ControlsLocked = true;
 
+            if (NotebookUI.Instance != null)
+                NotebookUI.Instance.ToggleNotebook(false, 0);
+            if (pc != null) pc.ControlsLocked = true; // Re-assert lock after closing notebook
+
+            PhotoCameraController.Instance?.StowCamera();
             ProceduralAudioManager.Instance?.SetFootstepMoving(false, false, false);
 
             if (!string.IsNullOrEmpty(transitionSubtitle))
@@ -76,8 +83,14 @@ namespace NoWayBack
             }
             img.color = Color.black;
 
+            if (holdBlackDuration > 0.01f)
+                yield return new WaitForSecondsRealtime(holdBlackDuration);
+
             if (Application.CanStreamedLevelBeLoaded(nextSceneName))
             {
+                if (triggerMapThrowCutscene)
+                    MapThrowCutscene.MarkPendingFromTransition();
+
                 PlayerPrefs.SetString(MainMenuController.SavedScenePrefKey, nextSceneName);
                 PlayerPrefs.Save();
                 SceneManager.LoadScene(nextSceneName);

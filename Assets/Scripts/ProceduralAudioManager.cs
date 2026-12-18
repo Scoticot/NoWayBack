@@ -46,6 +46,9 @@ namespace NoWayBack
         private AudioClip _procAmbient;
         private AudioClip _procHeartBeep;
         private AudioClip _procHorrorStinger;
+        private AudioClip _procPaperRustle;
+        private AudioClip _procPaperCrumple;
+        private AudioClip _procPaperToss;
 
         private void Awake()
         {
@@ -210,6 +213,24 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(horrorStingerClip != null ? horrorStingerClip : _procHorrorStinger, volume);
         }
 
+        public void PlayPaperRustle(float volume = 0.72f, float pitch = -1f)
+        {
+            _sfxSource.pitch = pitch > 0f ? pitch : Random.Range(0.92f, 1.08f);
+            _sfxSource.PlayOneShot(_procPaperRustle != null ? _procPaperRustle : _procPage, volume);
+        }
+
+        public void PlayPaperCrumple(float volume = 0.88f)
+        {
+            _sfxSource.pitch = Random.Range(0.95f, 1.06f);
+            _sfxSource.PlayOneShot(_procPaperCrumple != null ? _procPaperCrumple : _procPage, volume);
+        }
+
+        public void PlayPaperToss(float volume = 0.65f)
+        {
+            _sfxSource.pitch = Random.Range(0.95f, 1.05f);
+            _sfxSource.PlayOneShot(_procPaperToss != null ? _procPaperToss : _procPage, volume);
+        }
+
         private void GenerateFallbacks()
         {
             _procFootstep = CreateNoiseClip("ProcFootstep", 0.09f, 120f, 0.7f);
@@ -226,6 +247,37 @@ namespace NoWayBack
             _procAmbient = CreateWindLoopClip("ProcWind", 4.0f);
             _procHeartBeep = CreateToneClip("ProcHeartBeep", 0.14f, 1050f, 1050f, false);
             _procHorrorStinger = CreateHorrorStingerClip("ProcHorrorStinger", 1.8f);
+            _procPaperRustle = CreatePaperCrinkleClip("ProcPaperRustle", 0.28f, 3, 0.55f, 901);
+            _procPaperCrumple = CreatePaperCrinkleClip("ProcPaperCrumple", 0.52f, 9, 0.82f, 902);
+            _procPaperToss = CreateNoiseClip("ProcPaperToss", 0.18f, 650f, 0.55f);
+        }
+
+        private static AudioClip CreatePaperCrinkleClip(string name, float duration, int burstCount, float gain, int seed)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(seed);
+            float lp = 0f;
+            float prev = 0f;
+
+            // Band-pass filtered multi-burst crackle for realistic dry folded paper sound
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                // High-pass difference + gentle low-pass smoothing
+                float hp = raw - prev * 0.78f;
+                prev = raw;
+                lp = Mathf.Lerp(lp, hp, 0.34f);
+
+                float bursts = 0.35f + 0.65f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * Mathf.PI * burstCount)), 1.6f);
+                float env = Mathf.Sin(t * Mathf.PI) * (1f - t * 0.35f);
+                data[i] = Mathf.Clamp(lp * bursts * env * gain, -0.92f, 0.92f);
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip CreateHorrorStingerClip(string name, float duration)
