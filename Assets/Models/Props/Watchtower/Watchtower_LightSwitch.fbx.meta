@@ -3,7 +3,22 @@ guid: 95322ae8298eae24c8ba2d85d2d8796b
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Switch_Glow
+    second: {fileID: 2100000, guid: 72e31b44083345a4d9da56222f2603dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Switch_Metal
+    second: {fileID: 2100000, guid: 7e332828f8422574e940952695876e04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Switch_Plate
+    second: {fileID: 2100000, guid: 97e5ed5ce9e35134ebf8c94f203b4b79, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
