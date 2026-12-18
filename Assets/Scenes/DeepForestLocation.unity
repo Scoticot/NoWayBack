@@ -1130,7 +1130,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279046684
+    rgba: 4278717716
   m_fontColor: {r: 0.08, g: 0.05, b: 0.03, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4725,7 +4725,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849306
+    rgba: 4278520338
   m_fontColor: {r: 0.07, g: 0.04, b: 0.02, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4743,7 +4743,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
+  m_fontSize: 13
   m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -69468,6 +69468,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 416764295}
   m_Mesh: {fileID: -5804940664282029962, guid: eba7fdee53711974b97ab22527f14ba7, type: 3}
+--- !u!1001 &417453613
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1979894214}
+    m_Modifications:
+    - target: {fileID: 655391504027405264, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_Name
+      value: DeadEnd1_Cursed_Painting
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 29.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.6767044
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 108.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.16018216
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.9870875
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+--- !u!4 &417453614 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3880302376933599238, guid: 74af83f7175f7b243affea0638083b49, type: 3}
+  m_PrefabInstance: {fileID: 417453613}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &417540306
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -126043,7 +126105,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849306
+    rgba: 4278520338
   m_fontColor: {r: 0.07, g: 0.04, b: 0.02, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -126061,7 +126123,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
+  m_fontSize: 13
   m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -140310,7 +140372,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279046684
+    rgba: 4278717716
   m_fontColor: {r: 0.08, g: 0.05, b: 0.03, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -140328,7 +140390,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 27
+  m_fontSize: 25.2
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -150975,7 +151037,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18.5
+  m_fontSize: 15.8
   m_fontSizeBase: 15.8
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -211861,7 +211923,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18.5
+  m_fontSize: 15.8
   m_fontSizeBase: 15.8
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -228839,6 +228901,7 @@ Transform:
   - {fileID: 1206117521}
   - {fileID: 613226595}
   - {fileID: 1736167191}
+  - {fileID: 1761632933}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1413537520
@@ -231631,7 +231694,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849306
+    rgba: 4278520338
   m_fontColor: {r: 0.07, g: 0.04, b: 0.02, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -231649,7 +231712,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
+  m_fontSize: 13
   m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -242279,8 +242342,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1502448414}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.21991193, z: -0, w: 0.9755198}
-  m_LocalPosition: {x: 32.75, y: 10.81024, z: 112}
+  m_LocalRotation: {x: -0, y: 0.05233605, z: -0, w: -0.9986295}
+  m_LocalPosition: {x: 40.8, y: 10.81, z: 111}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -253780,7 +253843,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849306
+    rgba: 4278520338
   m_fontColor: {r: 0.07, g: 0.04, b: 0.02, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -253798,7 +253861,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
+  m_fontSize: 13
   m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -260493,7 +260556,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279046684
+    rgba: 4278717716
   m_fontColor: {r: 0.08, g: 0.05, b: 0.03, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -260511,7 +260574,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 27
+  m_fontSize: 25.2
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -275148,7 +275211,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849306
+    rgba: 4278520338
   m_fontColor: {r: 0.07, g: 0.04, b: 0.02, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -275166,7 +275229,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
+  m_fontSize: 13
   m_fontSizeBase: 19
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -285655,6 +285718,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7587277900124855449, guid: 3a1a42710a3546046b3b5b117965354d, type: 3}
   m_PrefabInstance: {fileID: 1761619750}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1761632932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1761632933}
+  - component: {fileID: 1761632934}
+  m_Layer: 2
+  m_Name: NorthExt_Right_03_DeadEndCap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1761632933
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761632932}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.13917312, z: -0, w: 0.9902681}
+  m_LocalPosition: {x: 33.2, y: 10.8, z: 116.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1412987349}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1761632934
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761632932}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 19.5, y: 20, z: 2.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1761769271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -286476,7 +286592,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279046684
+    rgba: 4278717716
   m_fontColor: {r: 0.08, g: 0.05, b: 0.03, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -323975,6 +324091,7 @@ Transform:
   - {fileID: 5669948225441966802}
   - {fileID: 369269430}
   - {fileID: 2006102058}
+  - {fileID: 417453614}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1980747697
@@ -325480,7 +325597,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279046684
+    rgba: 4278717716
   m_fontColor: {r: 0.08, g: 0.05, b: 0.03, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -328740,6 +328857,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8375949263185656722, guid: c9e749ef4ed191c4c9cece01a8b5a3cd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2006102060}
+    - targetCorrespondingSourceObject: {fileID: 7732237982750473292, guid: c9e749ef4ed191c4c9cece01a8b5a3cd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2006102063}
   m_SourcePrefab: {fileID: 100100000, guid: c9e749ef4ed191c4c9cece01a8b5a3cd, type: 3}
 --- !u!4 &2006102058 stripped
 Transform:
@@ -328800,6 +328920,40 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.85, y: 2.85, z: 2.85}
   m_Center: {x: 0, y: 1.35, z: 0}
+--- !u!1 &2006102062 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7732237982750473292, guid: c9e749ef4ed191c4c9cece01a8b5a3cd, type: 3}
+  m_PrefabInstance: {fileID: 2006102057}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2006102063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006102062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &2007928183
 GameObject:
   m_ObjectHideFlags: 0
@@ -348416,7 +348570,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d0c2915a534efa48906b4b87d6162a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.TrailLandmarkTrigger
-  triggerRadius: 7.2
+  triggerRadius: 4.6
   cooldownSeconds: 18
   triggerOnce: 0
   subtitleWithMap: "\u0417\u0430\u0432\u0430\u043B \u0438 \u0441\u0442\u0430\u0440\u044B\u0435 \u043A\u0430\u043F\u043A\u0430\u043D\u044B... \u041A\u0442\u043E-\u0442\u043E \u0442\u0430\u043C \u0437\u0430 \u0434\u0435\u0440\u0435\u0432\u044C\u044F\u043C\u0438! \u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u044E\u0441\u044C \u043A \u0441\u043B\u043E\u043C\u0430\u043D\u043D\u043E\u043C\u0443 \u0441\u0442\u043E\u043B\u0431\u0443 \u0438 \u0441\u0432\u0435\u0440\u044F\u044E\u0441\u044C \u0441 \u043A\u0430\u0440\u0442\u043E\u0439 [M]."
