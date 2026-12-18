@@ -55,11 +55,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: bf44eb9bbc4340c46bf46f198197e98f, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5f717c0f4e46f144da9a2756620e84a0, type: 2}
+      objectReference: {fileID: 2100000, guid: 988336aaf66509044ab800a031767fae, type: 2}
     - target: {fileID: -7511558181221131132, guid: bf44eb9bbc4340c46bf46f198197e98f, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 988336aaf66509044ab800a031767fae, type: 2}
+      objectReference: {fileID: 2100000, guid: 5f717c0f4e46f144da9a2756620e84a0, type: 2}
     - target: {fileID: 919132149155446097, guid: bf44eb9bbc4340c46bf46f198197e98f, type: 3}
       propertyPath: m_Name
       value: Trail_InfoBoard
@@ -96,5 +96,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.06, y: 2.4900002, z: 1.0389371}
-  m_Center: {x: 0, y: 1.22, z: 0}
+  m_Size: {x: 1.86, y: 2.48, z: 1.05}
+  m_Center: {x: 0, y: 1.24, z: 0}

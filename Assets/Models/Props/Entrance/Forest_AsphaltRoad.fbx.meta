@@ -3,7 +3,12 @@ guid: 79ff4214fdb18aa42ac13020944864a5
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_AsphaltRoad
+    second: {fileID: 2100000, guid: b988d53d3ce243643a688979019659b6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

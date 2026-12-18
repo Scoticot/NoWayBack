@@ -3,7 +3,22 @@ guid: 2826471fdf0c2664eb106cb818e7cfa9
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_BarrierMetal
+    second: {fileID: 2100000, guid: e6038d1a84048b24fbb3c63d1554e39e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_BarrierStripes
+    second: {fileID: 2100000, guid: 897322b9f8e93cc49b5d48309868c9df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_BarrierWood
+    second: {fileID: 2100000, guid: 827f69ccba73fa842a6da912b35f32fa, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

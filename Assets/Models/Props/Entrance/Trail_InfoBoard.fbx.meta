@@ -3,7 +3,22 @@ guid: bf44eb9bbc4340c46bf46f198197e98f
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_BoardPosters
+    second: {fileID: 2100000, guid: 988336aaf66509044ab800a031767fae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_BoardRoof
+    second: {fileID: 2100000, guid: 5f717c0f4e46f144da9a2756620e84a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ENT_Wood
+    second: {fileID: 2100000, guid: 827f69ccba73fa842a6da912b35f32fa, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
