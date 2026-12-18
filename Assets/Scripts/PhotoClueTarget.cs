@@ -22,23 +22,39 @@ namespace NoWayBack
         [SerializeField] private float madnessReward = 0.25f;
         [SerializeField] private GameObject hiddenSpiritObject;
         [SerializeField] private GameObject cameraOnlySpiritToVanish;
+        [SerializeField] private bool requireExternalActivation;
+        [SerializeField] private bool triggersCustomScreamer;
+        [SerializeField] private bool suppressProximityHint;
 
         [Header("Proximity Interference (Flashlight Flicker)")]
         [SerializeField] private float markerRadius = 12f;
 
         public bool AlreadyPhotographed { get; private set; }
+        public bool IsClueActive => !requireExternalActivation || _externallyActivated;
         public bool ShowAccidentGlitch => showAccidentGlitch;
         public bool TearsPhotoAndTriggersMadness => tearsPhotoAndTriggersMadness;
+        public bool TriggersCustomScreamer => triggersCustomScreamer;
+
+        public event System.Action<Texture2D> OnPhotographedEvent;
 
         private Transform _player;
         private bool _markerHintShown;
+        private bool _externallyActivated;
+
+        public void ActivateClue()
+        {
+            _externallyActivated = true;
+        }
 
         public void Configure(
             string title, string comment,
             string noteTitle, string noteBody,
             string subtitle,
             bool glitch, bool triggersMadness, float madness,
-            GameObject spirit = null)
+            GameObject spirit = null,
+            bool externalActivation = false,
+            bool customScreamer = false,
+            bool hideProximityHint = false)
         {
             photoTitle = title;
             photoComment = comment;
@@ -49,6 +65,9 @@ namespace NoWayBack
             tearsPhotoAndTriggersMadness = triggersMadness;
             madnessReward = madness;
             hiddenSpiritObject = spirit;
+            requireExternalActivation = externalActivation;
+            triggersCustomScreamer = customScreamer;
+            suppressProximityHint = hideProximityHint;
             if (hiddenSpiritObject != null) hiddenSpiritObject.SetActive(false);
         }
 
@@ -62,7 +81,7 @@ namespace NoWayBack
 
         private void Update()
         {
-            if (AlreadyPhotographed || _player == null) return;
+            if (!IsClueActive || AlreadyPhotographed || _player == null) return;
 
             float dist = Vector3.Distance(_player.position, transform.position);
             if (dist <= markerRadius)
@@ -75,7 +94,7 @@ namespace NoWayBack
                     FlashlightController.Instance?.ReportSpiritProximity(proximity01);
                 }
 
-                if (!_markerHintShown && dist <= markerRadius * 0.65f)
+                if (!suppressProximityHint && !_markerHintShown && dist <= markerRadius * 0.65f)
                 {
                     _markerHintShown = true;
                     SubtitleUI.Instance?.Show(
@@ -89,7 +108,7 @@ namespace NoWayBack
 
         public void OnCameraAimChanged(bool raised)
         {
-            if (hiddenSpiritObject == null) return;
+            if (!IsClueActive || hiddenSpiritObject == null) return;
             hiddenSpiritObject.SetActive(raised && !AlreadyPhotographed);
         }
 
@@ -115,16 +134,21 @@ namespace NoWayBack
             if (!string.IsNullOrEmpty(unlockNoteTitle))
                 NotebookUI.Instance?.AddNote(unlockNoteTitle, unlockNoteBody);
 
-            if (tearsPhotoAndTriggersMadness)
+            if (!triggersCustomScreamer)
             {
-                SanityDirector.Instance?.TriggerMadnessEvent();
+                if (tearsPhotoAndTriggersMadness)
+                {
+                    SanityDirector.Instance?.TriggerMadnessEvent();
+                }
+                else
+                {
+                    SanityDirector.Instance?.SetTargetMadness(madnessReward);
+                    if (!string.IsNullOrEmpty(subtitleAfterPhoto))
+                        SubtitleUI.Instance?.Show(subtitleAfterPhoto, 4.5f);
+                }
             }
-            else
-            {
-                SanityDirector.Instance?.SetTargetMadness(madnessReward);
-                if (!string.IsNullOrEmpty(subtitleAfterPhoto))
-                    SubtitleUI.Instance?.Show(subtitleAfterPhoto, 4.5f);
-            }
+
+            OnPhotographedEvent?.Invoke(capturedPhoto);
         }
     }
 }

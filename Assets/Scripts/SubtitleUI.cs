@@ -29,6 +29,17 @@ namespace NoWayBack
             _routine = StartCoroutine(ShowRoutine(message, duration));
         }
 
+        public void Clear()
+        {
+            if (_routine != null)
+            {
+                StopCoroutine(_routine);
+                _routine = null;
+            }
+            if (subtitleText != null)
+                subtitleText.text = "";
+        }
+
         private IEnumerator ShowRoutine(string message, float duration)
         {
             subtitleText.text = "";

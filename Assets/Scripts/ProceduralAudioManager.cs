@@ -26,6 +26,8 @@ namespace NoWayBack
         [SerializeField] private AudioClip cluePingClip;
         [SerializeField] private AudioClip heartMonitorClip;
         [SerializeField] private AudioClip horrorStingerClip;
+        [SerializeField] private AudioClip jumpscareScreamClip;
+        [SerializeField] private AudioClip ghostSightingClip;
 
         private AudioSource _sfxSource;
         private AudioSource _ambientSource;
@@ -49,6 +51,8 @@ namespace NoWayBack
         private AudioClip _procPaperRustle;
         private AudioClip _procPaperCrumple;
         private AudioClip _procPaperToss;
+        private AudioClip _procJumpscareScream;
+        private AudioClip _procGhostSighting;
 
         private void Awake()
         {
@@ -213,6 +217,18 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(horrorStingerClip != null ? horrorStingerClip : _procHorrorStinger, volume);
         }
 
+        public void PlayJumpscareScream(float volume = 1.0f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(jumpscareScreamClip != null ? jumpscareScreamClip : _procJumpscareScream, volume);
+        }
+
+        public void PlayGhostSightingCue(float volume = 0.72f)
+        {
+            _sfxSource.pitch = 1f;
+            _sfxSource.PlayOneShot(ghostSightingClip != null ? ghostSightingClip : _procGhostSighting, volume);
+        }
+
         public void PlayPaperRustle(float volume = 0.72f, float pitch = -1f)
         {
             _sfxSource.pitch = pitch > 0f ? pitch : Random.Range(0.92f, 1.08f);
@@ -250,6 +266,108 @@ namespace NoWayBack
             _procPaperRustle = CreatePaperCrinkleClip("ProcPaperRustle", 0.28f, 3, 0.55f, 901);
             _procPaperCrumple = CreatePaperCrinkleClip("ProcPaperCrumple", 0.52f, 9, 0.82f, 902);
             _procPaperToss = CreateNoiseClip("ProcPaperToss", 0.18f, 650f, 0.55f);
+            _procJumpscareScream = CreateJumpscareScreamClip("ProcJumpscareScream", 1.32f);
+            _procGhostSighting = CreateGhostSightingClip("ProcGhostSighting", 0.85f);
+        }
+
+        private static AudioClip CreateJumpscareScreamClip(string name, float duration)
+        {
+            int sr = 44100;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(6661);
+
+            float pSub = 0f, p1 = 0f, p2 = 0f, p3 = 0f, p4 = 0f, pMod = 0f;
+            float prevNoise = 0f;
+            float bpNoise = 0f;
+
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                float sec = (float)i / sr;
+
+                // Instant chest-hitting sub-bass boom
+                float subHz = Mathf.Lerp(112f, 34f, Mathf.Pow(t, 0.55f));
+                pSub += 2f * Mathf.PI * subHz / sr;
+                float subEnv = Mathf.Exp(-t * 4.5f);
+                float subSig = Mathf.Sin(pSub) * subEnv * 0.85f;
+
+                // Dissonant distorted horror shriek cluster (non-vocal metallic/demonic FM screech)
+                pMod += 2f * Mathf.PI * Mathf.Lerp(175f, 118f, t) / sr;
+                float fm = Mathf.Sin(pMod) * 2.1f;
+                float flutter = 0.70f + 0.30f * Mathf.Sin(sec * 2f * Mathf.PI * 41f);
+
+                float hz1 = Mathf.Lerp(690f, 520f, t) + Mathf.Sin(sec * 29f) * 35f;
+                float hz2 = Mathf.Lerp(1140f, 980f, t) - Mathf.Sin(sec * 37f) * 48f;
+                float hz3 = Mathf.Lerp(1860f, 1520f, t) + Mathf.Sin(sec * 53f) * 70f;
+                float hz4 = Mathf.Lerp(2540f, 2050f, t);
+
+                p1 += 2f * Mathf.PI * hz1 / sr;
+                p2 += 2f * Mathf.PI * hz2 / sr;
+                p3 += 2f * Mathf.PI * hz3 / sr;
+                p4 += 2f * Mathf.PI * hz4 / sr;
+
+                float shriek =
+                    Mathf.Sin(p1 + fm * 0.7f) * 0.42f +
+                    Mathf.Sin(p2 + fm * 1.15f) * 0.38f +
+                    Mathf.Sin(p3 - fm * 0.85f) * 0.30f +
+                    Mathf.Sin(p4 + fm * 0.5f) * 0.22f;
+
+                // Harsh VHS static & metallic scrape burst
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                float hp = raw - prevNoise * 0.82f;
+                prevNoise = raw;
+                bpNoise = Mathf.Lerp(bpNoise, hp, 0.42f);
+                float stutter = (Mathf.Sin(sec * 78f) > -0.65f) ? 1f : 0.28f;
+
+                // Sharp 6ms attack, sustained terror, abrupt chilling cutoff at end
+                float attack = Mathf.Clamp01(sec / 0.006f);
+                float release = t < 0.84f ? 1f : Mathf.Clamp01((1f - t) / 0.16f);
+                float env = attack * release;
+
+                float combined = (subSig + shriek * flutter * 0.92f + bpNoise * stutter * 0.55f) * env;
+                // Aggressive horror saturation (tanh-style soft clip)
+                float driven = combined * 2.35f;
+                data[i] = Mathf.Clamp(driven / (1f + Mathf.Abs(driven)) * 0.96f, -0.96f, 0.96f);
+            }
+
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreateGhostSightingClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            var rng = new System.Random(4242);
+
+            float p1 = 0f, p2 = 0f, p3 = 0f;
+            float smooth = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float t = (float)i / samples;
+                // Eerie glassy minor-second horror string shiver
+                float hz1 = Mathf.Lerp(311.1f, 298f, t);
+                float hz2 = Mathf.Lerp(329.6f, 322f, t); // tense dissonant beating
+                float hz3 = Mathf.Lerp(1244f, 1185f, t);
+                p1 += 2f * Mathf.PI * hz1 / sr;
+                p2 += 2f * Mathf.PI * hz2 / sr;
+                p3 += 2f * Mathf.PI * hz3 / sr;
+
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                smooth = Mathf.Lerp(smooth, raw, 0.14f);
+
+                float attack = Mathf.Clamp01(t / 0.05f);
+                float decay = Mathf.Pow(1f - t, 1.35f);
+                float sig = (Mathf.Sin(p1) * 0.42f + Mathf.Sin(p2) * 0.38f + Mathf.Sin(p3) * 0.16f + smooth * 0.22f);
+                data[i] = Mathf.Clamp(sig * attack * decay * 0.78f, -0.92f, 0.92f);
+            }
+
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip CreatePaperCrinkleClip(string name, float duration, int burstCount, float gain, int seed)

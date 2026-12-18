@@ -39,6 +39,9 @@ namespace NoWayBack
 
         public bool IsCameraEquipped { get; private set; }
         public bool IsCameraRaised { get; private set; }
+        public bool IsFullyRaised => IsCameraEquipped && IsCameraRaised && _raiseLerp >= 0.72f;
+        public bool ExternalFovOverride { get; set; }
+        public Camera LensRenderCamera => lensRenderCamera != null ? lensRenderCamera : _cam;
 
         private Camera _cam;
         private PlayerController _player;
@@ -84,6 +87,45 @@ namespace NoWayBack
         {
             IsCameraEquipped = false;
             SetCameraRaised(false);
+        }
+
+        public void ForceStowImmediately()
+        {
+            IsCameraEquipped = false;
+            SetCameraRaised(false);
+            _equipLerp = 0f;
+            _raiseLerp = 0f;
+            if (heldCameraModel != null)
+            {
+                heldCameraModel.localPosition = stowedLocalPos;
+                heldCameraModel.localRotation = Quaternion.Euler(stowedLocalEuler);
+                heldCameraModel.gameObject.SetActive(false);
+            }
+            if (lensRenderCamera != null) lensRenderCamera.enabled = false;
+            if (viewfinderRoot != null) viewfinderRoot.SetActive(false);
+            if (cameraFlashLight != null) cameraFlashLight.enabled = false;
+            if (flashOverlay != null) flashOverlay.color = new Color(1f, 1f, 1f, 0f);
+        }
+
+        public void SetEquippedAndRaised(bool equipped, bool raised, bool snapImmediately = false)
+        {
+            IsCameraEquipped = equipped;
+            SetCameraRaised(equipped && raised);
+            if (snapImmediately)
+            {
+                _equipLerp = equipped ? 1f : 0f;
+                _raiseLerp = (equipped && raised) ? 1f : 0f;
+                if (heldCameraModel != null)
+                {
+                    heldCameraModel.gameObject.SetActive(equipped);
+                    if (equipped)
+                    {
+                        heldCameraModel.localPosition = raised ? eyeLocalPos : hipLocalPos;
+                        heldCameraModel.localRotation = Quaternion.Euler(raised ? eyeLocalEuler : hipLocalEuler);
+                    }
+                }
+                if (lensRenderCamera != null) lensRenderCamera.enabled = equipped;
+            }
         }
 
         public void RegisterClue(PhotoClueTarget clue)
@@ -143,8 +185,11 @@ namespace NoWayBack
             }
 
             // Smooth FOV zoom + 2-stage animation (stowed <-> hip <-> eye)
-            float targetFov = (IsCameraEquipped && IsCameraRaised) ? 54f : normalFov;
-            _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
+            if (!ExternalFovOverride)
+            {
+                float targetFov = (IsCameraEquipped && IsCameraRaised) ? 54f : normalFov;
+                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
+            }
 
             _equipLerp = Mathf.MoveTowards(_equipLerp, IsCameraEquipped ? 1f : 0f, Time.deltaTime * 6.5f);
             _raiseLerp = Mathf.MoveTowards(_raiseLerp, (IsCameraEquipped && IsCameraRaised) ? 1f : 0f, Time.deltaTime * 6.5f);
@@ -197,16 +242,35 @@ namespace NoWayBack
             }
         }
 
-        private void TryTakePhoto()
+        public void TryTakePhoto()
         {
+            if (_isCapturing) return;
             Camera rayCam = lensRenderCamera != null ? lensRenderCamera : _cam;
+            if (rayCam == null) return;
+
             PhotoClueTarget hitClue = null;
-            if (Physics.Raycast(rayCam.transform.position, rayCam.transform.forward, out RaycastHit hit, photoRange, ~0, QueryTriggerInteraction.Collide))
+            var hits = Physics.RaycastAll(rayCam.transform.position, rayCam.transform.forward, photoRange, ~0, QueryTriggerInteraction.Collide);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            for (int i = 0; i < hits.Length; i++)
             {
-                hitClue = hit.collider.GetComponentInParent<PhotoClueTarget>();
+                var col = hits[i].collider;
+                if (col == null) continue;
+                if (col.transform.IsChildOf(transform)) continue;
+
+                var candidate = col.GetComponentInParent<PhotoClueTarget>();
+                if (candidate != null && candidate.IsClueActive && !candidate.AlreadyPhotographed)
+                {
+                    hitClue = candidate;
+                    break;
+                }
+
+                // Stop searching behind solid opaque world geometry (walls/doors/terrain)
+                if (!col.isTrigger)
+                    break;
             }
 
-            if (hitClue == null || hitClue.AlreadyPhotographed)
+            if (hitClue == null || !hitClue.IsClueActive || hitClue.AlreadyPhotographed)
             {
                 SubtitleUI.Instance?.Show("Это не нужно для расследования. Плёнку нужно оставить для более нужного.", 3.5f);
                 return;
@@ -240,6 +304,20 @@ namespace NoWayBack
 
             // Real 3D camera flash illuminating the dark forest + white screen flash
             if (cameraFlashLight != null) cameraFlashLight.enabled = true;
+            if (clue.TriggersCustomScreamer)
+            {
+                // Snap bright white flash briefly, then let the jumpscare erupt RIGHT OUT OF THE FLASH!
+                if (flashOverlay != null)
+                    flashOverlay.color = new Color(1f, 1f, 1f, 0.94f);
+                yield return new WaitForSeconds(0.07f);
+                if (cameraFlashLight != null) cameraFlashLight.enabled = false;
+                if (flashOverlay != null) flashOverlay.color = new Color(1f, 1f, 1f, 0f);
+
+                _isCapturing = false;
+                clue.OnPhotographed(snap);
+                yield break;
+            }
+
             if (flashOverlay != null)
             {
                 flashOverlay.color = new Color(1f, 1f, 1f, 0.9f);
