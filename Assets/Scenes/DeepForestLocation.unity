@@ -328159,9 +328159,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoWayBack.WatchtowerPanicEscape
   revealEvent: {fileID: 2002700337}
   targetSceneName: RedForestNightmare
-  groundOffsetThreshold: 2.6
-  minHorizontalDistanceToTrigger: 3.2
-  maxGroundWaitSeconds: 0.55
+  groundOffsetThreshold: 0.55
+  minHorizontalDistanceToTrigger: 6
+  maxGroundWaitSeconds: 0.85
   sprintSpeed: 6.2
   totalSequenceDuration: 6.2
   preferredEscapeDir: {x: -0.24, y: 0, z: -0.97}
