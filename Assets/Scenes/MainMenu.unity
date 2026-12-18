@@ -8667,7 +8667,7 @@ MonoBehaviour:
   bounceAmplitude: 0.026
   cameraParallax: 0.16
   playEngineHum: 1
-  engineVolume: 0.22
+  engineVolume: 0.11
 --- !u!4 &701606462
 Transform:
   m_ObjectHideFlags: 0
@@ -13403,6 +13403,9 @@ MonoBehaviour:
   firstGameScene: ForestLocation
   fadeDuration: 1
   backdrop: {fileID: 701606461}
+  menuOstClip: {fileID: 8300000, guid: 95cf3314b90a6334ba593844f03ebdd5, type: 3}
+  menuOstVolume: 0.72
+  ostFadeInDuration: 1
   menuButtons:
   - {fileID: 2144643143}
   - {fileID: 1047094821}

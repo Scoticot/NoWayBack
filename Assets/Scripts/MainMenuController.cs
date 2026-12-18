@@ -23,6 +23,11 @@ namespace NoWayBack
         [SerializeField] private float fadeDuration = 1.0f;
         [SerializeField] private MenuDrivingBackdrop backdrop;
 
+        [Header("Menu Music (OST)")]
+        [SerializeField] private AudioClip menuOstClip;
+        [SerializeField] private float menuOstVolume = 0.72f;
+        [SerializeField] private float ostFadeInDuration = 1.0f;
+
         [Header("Menu Items (Order: Continue, NewGame, Settings, Extras, Exit)")]
         [SerializeField] private Button[] menuButtons;
         [SerializeField] private TMP_Text[] menuLabels;
@@ -47,8 +52,13 @@ namespace NoWayBack
         private int _selectedIndex;
         private bool _isTransitioning;
         private AudioSource _uiAudio;
+        private AudioSource _ostSource;
         private AudioClip _hoverClip;
         private AudioClip _clickClip;
+        private float _ostFadeMultiplier = 1f;
+
+        public bool IsOstPlaying => _ostSource != null && _ostSource.isPlaying && _ostSource.clip != null;
+        public AudioClip MenuOstClip => menuOstClip;
 
         private void Awake()
         {
@@ -61,6 +71,7 @@ namespace NoWayBack
             AudioListener.volume = vol;
 
             BuildUiAudio();
+            SetupMenuOst();
         }
 
         private void Start()
@@ -115,6 +126,9 @@ namespace NoWayBack
             // Fade in cleanly from black on menu launch
             if (fadeOverlay != null)
                 StartCoroutine(FadeInRoutine());
+
+            if (_ostSource != null && menuOstClip != null)
+                StartCoroutine(FadeInOstRoutine());
         }
 
         private void Update()
@@ -291,14 +305,26 @@ namespace NoWayBack
                 fadeOverlay.gameObject.SetActive(true);
                 float t = 0f;
                 float dur = Mathf.Max(0.2f, fadeDuration);
+                float startOstVol = _ostSource != null ? _ostSource.volume : 0f;
                 while (t < dur)
                 {
                     t += Time.unscaledDeltaTime;
                     float a = Mathf.Clamp01(t / dur);
                     fadeOverlay.color = new Color(0f, 0f, 0f, a * a * (3f - 2f * a));
+                    if (_ostSource != null)
+                        _ostSource.volume = Mathf.Lerp(startOstVol, 0f, a);
                     yield return null;
                 }
                 fadeOverlay.color = Color.black;
+                if (_ostSource != null)
+                {
+                    _ostSource.volume = 0f;
+                    _ostSource.Stop();
+                }
+            }
+            else if (_ostSource != null)
+            {
+                _ostSource.Stop();
             }
 
             if (Application.CanStreamedLevelBeLoaded(sceneName))
@@ -307,6 +333,38 @@ namespace NoWayBack
             {
                 Debug.LogError($"[MainMenuController] Scene '{sceneName}' is not in Build Settings!");
                 _isTransitioning = false;
+            }
+        }
+
+        private void SetupMenuOst()
+        {
+            if (menuOstClip == null) return;
+
+            _ostSource = gameObject.AddComponent<AudioSource>();
+            _ostSource.clip = menuOstClip;
+            _ostSource.loop = true;
+            _ostSource.spatialBlend = 0f;
+            _ostSource.playOnAwake = false;
+            _ostSource.volume = 0f;
+            _ostSource.Play();
+        }
+
+        private IEnumerator FadeInOstRoutine()
+        {
+            if (_ostSource == null) yield break;
+            float dur = Mathf.Max(0.05f, ostFadeInDuration);
+            float t = 0f;
+            while (t < dur && !_isTransitioning)
+            {
+                t += Time.unscaledDeltaTime;
+                _ostFadeMultiplier = Mathf.Clamp01(t / dur);
+                _ostSource.volume = menuOstVolume * _ostFadeMultiplier;
+                yield return null;
+            }
+            if (!_isTransitioning && _ostSource != null)
+            {
+                _ostFadeMultiplier = 1f;
+                _ostSource.volume = menuOstVolume;
             }
         }
 
