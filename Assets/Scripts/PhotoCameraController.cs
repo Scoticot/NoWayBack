@@ -174,6 +174,9 @@ namespace NoWayBack
             IsInspectingPhoto = false;
             _isCapturing = false;
 
+            if (wasInspecting && _cam != null && !ExternalFovOverride)
+                _cam.fieldOfView = normalFov;
+
             if (unlockControls && wasInspecting && _player != null)
             {
                 _player.ControlsLocked = false;
@@ -381,9 +384,9 @@ namespace NoWayBack
 
             // Real 3D camera flash illuminating the dark forest + white screen flash
             if (cameraFlashLight != null) cameraFlashLight.enabled = true;
-            if (clue.TriggersCustomScreamer)
+            if (clue.TriggersCustomScreamer && !enablePhotoInspectCutscene)
             {
-                // Snap bright white flash briefly, then let the jumpscare erupt RIGHT OUT OF THE FLASH!
+                // Fallback when inspect cutscene is disabled: snap bright white flash straight into jumpscare
                 if (flashOverlay != null)
                     flashOverlay.color = new Color(1f, 1f, 1f, 0.94f);
                 yield return new WaitForSeconds(0.07f);
@@ -422,10 +425,7 @@ namespace NoWayBack
                 glitchOverlayRoot.SetActive(false);
             }
 
-            bool playInspect = enablePhotoInspectCutscene
-                && !clue.TriggersCustomScreamer
-                && !clue.TearsPhotoAndTriggersMadness
-                && _cam != null;
+            bool playInspect = enablePhotoInspectCutscene && _cam != null;
 
             if (playInspect)
             {
@@ -511,6 +511,10 @@ namespace NoWayBack
                 yield return null;
             }
 
+            bool isScreamerClue = clue != null && clue.TriggersCustomScreamer;
+            bool isTearClue = clue != null && clue.TearsPhotoAndTriggersMadness;
+            bool deferClueUntilAfterInspect = isScreamerClue || isTearClue;
+
             // -----------------------------------------------------------------
             // PHASE 2 (0.58s): Pull out photo & lift smoothly up to Daniel's eyes
             // -----------------------------------------------------------------
@@ -536,8 +540,9 @@ namespace NoWayBack
                 _activeInspectRig.SetFillIntensity(Mathf.Lerp(0f, inspectFillIntensity, ease));
                 _activeInspectRig.SetDevelopProgress(u * 0.22f, inspectPrintBrightness);
 
-                // Trigger clue right as the photo reaches eye height so the stinger & reaction line hit dramatically
-                if (!_inspectClueTriggered && u >= 0.72f && _inspectPendingClue != null)
+                // For normal clues, trigger outcome as photo reaches eye height so stinger & reaction line hit dramatically.
+                // For screamer / madness clues, let Daniel watch the photo develop first before erupting!
+                if (!deferClueUntilAfterInspect && !_inspectClueTriggered && u >= 0.72f && _inspectPendingClue != null)
                 {
                     _inspectClueTriggered = true;
                     _inspectPendingClue.OnPhotographed(snap);
@@ -545,18 +550,22 @@ namespace NoWayBack
                 yield return null;
             }
 
-            if (!_inspectClueTriggered && _inspectPendingClue != null)
+            if (!deferClueUntilAfterInspect && !_inspectClueTriggered && _inspectPendingClue != null)
             {
                 _inspectClueTriggered = true;
                 _inspectPendingClue.OnPhotographed(snap);
             }
 
             // -----------------------------------------------------------------
-            // PHASE 3 (2.45s): Photo develops & Daniel examines it closely
+            // PHASE 3: Photo develops & Daniel examines it closely
             // -----------------------------------------------------------------
-            float holdDur = Mathf.Max(inspectMinSkipTime, inspectHoldDuration);
+            float holdDur = isScreamerClue
+                ? Mathf.Max(1.65f, inspectHoldDuration * 0.72f)
+                : Mathf.Max(inspectMinSkipTime, inspectHoldDuration);
             float madness = SanityDirector.Instance != null ? SanityDirector.Instance.Madness01 : 0f;
-            float tremorAmp = Mathf.Lerp(0.00055f, 0.00145f, Mathf.Clamp01(madness + 0.15f));
+            float tremorAmp = isScreamerClue
+                ? 0.00175f
+                : Mathf.Lerp(0.00055f, 0.00145f, Mathf.Clamp01(madness + (isTearClue ? 0.55f : 0.15f)));
             t = 0f;
             while (t < holdDur)
             {
@@ -584,24 +593,25 @@ namespace NoWayBack
                 float headYaw = Mathf.Lerp(-0.6f, 0.8f, ease);
                 camPivot.localRotation = Quaternion.Euler(headPitch, headYaw, Mathf.Lerp(-1.6f, 0.8f, ease));
 
-                // Allow player to smoothly lower the photo early once it finishes developing
-                if (t >= inspectMinSkipTime && WasInspectSkipPressed())
+                // Allow player to smoothly lower the photo early once it finishes developing (except screamer buildup)
+                if (!isScreamerClue && t >= inspectMinSkipTime && WasInspectSkipPressed())
                     break;
 
                 yield return null;
             }
 
             // -----------------------------------------------------------------
-            // PHASE 4 (0.55s): Tuck photo down toward diary & return control
+            // PHASE 4: Lower photo toward diary (or drop swiftly into screamer!)
             // -----------------------------------------------------------------
-            ProceduralAudioManager.Instance?.PlayPaperRustle(0.50f, 0.90f);
-            ProceduralAudioManager.Instance?.PlayNotebookWrite();
+            ProceduralAudioManager.Instance?.PlayPaperRustle(isScreamerClue ? 0.68f : 0.50f, isScreamerClue ? 1.18f : 0.90f);
+            if (!isScreamerClue)
+                ProceduralAudioManager.Instance?.PlayNotebookWrite();
             _inspectTargetFov = normalFov;
 
             Vector3 leavePos = rigT.localPosition;
             Quaternion leaveRot = rigT.localRotation;
             Quaternion leaveHeadRot = camPivot.localRotation;
-            float tuckDur = 0.55f;
+            float tuckDur = isScreamerClue ? 0.24f : 0.55f;
             t = 0f;
             while (t < tuckDur)
             {
@@ -621,6 +631,14 @@ namespace NoWayBack
                 _activeInspectRig = null;
             }
             camPivot.localRotation = _inspectStartCamRot;
+            if (isScreamerClue && _cam != null && !ExternalFovOverride)
+                _cam.fieldOfView = normalFov;
+
+            PhotoClueTarget pendingClue = _inspectPendingClue;
+            bool shouldFireDeferred = deferClueUntilAfterInspect && !_inspectClueTriggered && pendingClue != null;
+            if (shouldFireDeferred)
+                _inspectClueTriggered = true;
+
             _hasInspectStartCamRot = false;
             _inspectCamPivot = null;
             _inspectPendingClue = null;
@@ -628,11 +646,19 @@ namespace NoWayBack
             _inspectClueTriggered = false;
 
             IsInspectingPhoto = false;
+            _isCapturing = false;
+            _activeCaptureCoroutine = null;
+
+            // Unlock right before deferred event so a screamer listener re-locks synchronously on the same frame
+            // (0-frame unlock gap), while preventing a soft-lock if no screamer listener is attached.
             if (_player != null)
             {
                 _player.ControlsLocked = false;
                 PlayerController.LockCursor(true);
             }
+
+            if (shouldFireDeferred)
+                pendingClue.OnPhotographed(snap);
         }
 
         private static bool WasInspectSkipPressed()
