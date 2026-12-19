@@ -31,6 +31,14 @@ namespace NoWayBack
         [SerializeField] private Vector3 eyeLocalEuler = new Vector3(0f, 180f, 0f);
         [SerializeField] private Light cameraFlashLight;
 
+        [Header("Photo Inspect Cutscene")]
+        [SerializeField] private bool enablePhotoInspectCutscene = true;
+        [SerializeField] private float inspectFov = 50f;
+        [SerializeField] private float inspectHoldDuration = 2.45f;
+        [SerializeField] private float inspectMinSkipTime = 1.25f;
+        [SerializeField] private float inspectPrintBrightness = 0.62f;
+        [SerializeField] private float inspectFillIntensity = 0.22f;
+
         [Header("UI References")]
         [SerializeField] private GameObject viewfinderRoot;
         [SerializeField] private Image flashOverlay;
@@ -39,6 +47,7 @@ namespace NoWayBack
 
         public bool IsCameraEquipped { get; private set; }
         public bool IsCameraRaised { get; private set; }
+        public bool IsInspectingPhoto { get; private set; }
         public bool IsFullyRaised => IsCameraEquipped && IsCameraRaised && _raiseLerp >= 0.72f;
         public bool ExternalFovOverride { get; set; }
         public Camera LensRenderCamera => lensRenderCamera != null ? lensRenderCamera : _cam;
@@ -49,6 +58,17 @@ namespace NoWayBack
         private bool _isCapturing;
         private float _equipLerp;
         private float _raiseLerp;
+
+        // Active photo-inspect cutscene state (kept for safe cleanup if interrupted)
+        private Coroutine _activeCaptureCoroutine;
+        private PolaroidPhotoRig _activeInspectRig;
+        private Transform _inspectCamPivot;
+        private Quaternion _inspectStartCamRot;
+        private bool _hasInspectStartCamRot;
+        private PhotoClueTarget _inspectPendingClue;
+        private Texture2D _inspectPendingSnap;
+        private bool _inspectClueTriggered;
+        private float _inspectTargetFov;
 
         public void SetHeldCameraModel(Transform model, Light flashLight = null)
         {
@@ -91,6 +111,7 @@ namespace NoWayBack
 
         public void ForceStowImmediately()
         {
+            AbortInspectCutscene(unlockControls: false, flushPendingClue: true);
             IsCameraEquipped = false;
             SetCameraRaised(false);
             _equipLerp = 0f;
@@ -105,6 +126,59 @@ namespace NoWayBack
             if (viewfinderRoot != null) viewfinderRoot.SetActive(false);
             if (cameraFlashLight != null) cameraFlashLight.enabled = false;
             if (flashOverlay != null) flashOverlay.color = new Color(1f, 1f, 1f, 0f);
+        }
+
+        private void OnDisable()
+        {
+            bool sceneAlive = gameObject.scene.isLoaded;
+            AbortInspectCutscene(unlockControls: false, flushPendingClue: sceneAlive);
+        }
+
+        private void OnDestroy()
+        {
+            AbortInspectCutscene(unlockControls: false, flushPendingClue: false);
+            if (Instance == this) Instance = null;
+        }
+
+        private void AbortInspectCutscene(bool unlockControls, bool flushPendingClue)
+        {
+            if (_activeCaptureCoroutine != null)
+            {
+                StopCoroutine(_activeCaptureCoroutine);
+                _activeCaptureCoroutine = null;
+            }
+
+            if (_activeInspectRig != null)
+            {
+                _activeInspectRig.Dispose();
+                _activeInspectRig = null;
+            }
+
+            if (flushPendingClue && _inspectPendingClue != null && !_inspectClueTriggered && _inspectPendingSnap != null)
+            {
+                _inspectClueTriggered = true;
+                _inspectPendingClue.OnPhotographed(_inspectPendingSnap);
+            }
+            _inspectPendingClue = null;
+            _inspectPendingSnap = null;
+            _inspectClueTriggered = false;
+
+            if (_hasInspectStartCamRot && _inspectCamPivot != null)
+            {
+                _inspectCamPivot.localRotation = _inspectStartCamRot;
+            }
+            _hasInspectStartCamRot = false;
+            _inspectCamPivot = null;
+
+            bool wasInspecting = IsInspectingPhoto;
+            IsInspectingPhoto = false;
+            _isCapturing = false;
+
+            if (unlockControls && wasInspecting && _player != null)
+            {
+                _player.ControlsLocked = false;
+                PlayerController.LockCursor(true);
+            }
         }
 
         public void SetEquippedAndRaised(bool equipped, bool raised, bool snapImmediately = false)
@@ -187,8 +261,11 @@ namespace NoWayBack
             // Smooth FOV zoom + 2-stage animation (stowed <-> hip <-> eye)
             if (!ExternalFovOverride)
             {
-                float targetFov = (IsCameraEquipped && IsCameraRaised) ? 54f : normalFov;
-                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * 10f);
+                float targetFov = IsInspectingPhoto
+                    ? _inspectTargetFov
+                    : ((IsCameraEquipped && IsCameraRaised) ? 54f : normalFov);
+                float fovSpeed = IsInspectingPhoto ? 5.5f : 10f;
+                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, Time.deltaTime * fovSpeed);
             }
 
             _equipLerp = Mathf.MoveTowards(_equipLerp, IsCameraEquipped ? 1f : 0f, Time.deltaTime * 6.5f);
@@ -276,7 +353,7 @@ namespace NoWayBack
                 return;
             }
 
-            StartCoroutine(CapturePhotoRoutine(hitClue));
+            _activeCaptureCoroutine = StartCoroutine(CapturePhotoRoutine(hitClue));
         }
 
         private IEnumerator CapturePhotoRoutine(PhotoClueTarget clue)
@@ -314,6 +391,7 @@ namespace NoWayBack
                 if (flashOverlay != null) flashOverlay.color = new Color(1f, 1f, 1f, 0f);
 
                 _isCapturing = false;
+                _activeCaptureCoroutine = null;
                 clue.OnPhotographed(snap);
                 yield break;
             }
@@ -344,6 +422,19 @@ namespace NoWayBack
                 glitchOverlayRoot.SetActive(false);
             }
 
+            bool playInspect = enablePhotoInspectCutscene
+                && !clue.TriggersCustomScreamer
+                && !clue.TearsPhotoAndTriggersMadness
+                && _cam != null;
+
+            if (playInspect)
+            {
+                yield return PlayPhotoInspectCutscene(clue, snap);
+                _isCapturing = false;
+                _activeCaptureCoroutine = null;
+                yield break;
+            }
+
             if (IsCameraRaised && viewfinderRoot != null)
                 viewfinderRoot.SetActive(true);
 
@@ -357,6 +448,208 @@ namespace NoWayBack
             }
 
             _isCapturing = false;
+            _activeCaptureCoroutine = null;
+        }
+
+        private IEnumerator PlayPhotoInspectCutscene(PhotoClueTarget clue, Texture2D snap)
+        {
+            Transform camPivot = (_player != null && _player.CameraPivot != null)
+                ? _player.CameraPivot
+                : _cam.transform;
+
+            _inspectCamPivot = camPivot;
+            _inspectStartCamRot = camPivot.localRotation;
+            _hasInspectStartCamRot = true;
+            _inspectPendingClue = clue;
+            _inspectPendingSnap = snap;
+            _inspectClueTriggered = false;
+            _inspectTargetFov = _cam != null ? _cam.fieldOfView : normalFov;
+
+            IsInspectingPhoto = true;
+            if (_player != null)
+                _player.ControlsLocked = true;
+            StowCamera();
+            if (viewfinderRoot != null)
+                viewfinderRoot.SetActive(false);
+
+            float startPitch = _inspectStartCamRot.eulerAngles.x;
+            if (startPitch > 180f) startPitch -= 360f;
+            float lookPitch = Mathf.Clamp(startPitch + 8.5f, -76f, 76f);
+            Quaternion midDownRot = Quaternion.Euler(Mathf.Lerp(startPitch, lookPitch, 0.50f), 0f, -0.7f);
+            Quaternion inspectHeadRot = Quaternion.Euler(lookPitch, 0f, -1.6f);
+
+            // Build 3D curved instant Polaroid card parented to the player's camera
+            _activeInspectRig = new PolaroidPhotoRig(camPivot, snap);
+            _activeInspectRig.SetDevelopProgress(0f, inspectPrintBrightness);
+            _activeInspectRig.SetFillIntensity(0f);
+
+            Transform rigT = _activeInspectRig.Root.transform;
+            Vector3 startPos = new Vector3(0.048f, -0.235f, 0.285f);
+            Quaternion startRot = Quaternion.Euler(36f, -14f, -16f);
+            Vector3 holdStartPos = new Vector3(0.005f, 0.020f, 0.252f);
+            Quaternion holdStartRot = Quaternion.Euler(-4.5f, 6.0f, 3.2f);
+            Vector3 holdEndPos = new Vector3(-0.005f, 0.017f, 0.232f);
+            Quaternion holdEndRot = Quaternion.Euler(-2.8f, -4.5f, -2.4f);
+            Vector3 tuckPos = new Vector3(-0.175f, -0.235f, 0.260f);
+            Quaternion tuckRot = Quaternion.Euler(24f, -18f, 22f);
+
+            rigT.localPosition = startPos;
+            rigT.localRotation = startRot;
+            _activeInspectRig.Root.SetActive(false);
+
+            // -----------------------------------------------------------------
+            // PHASE 1 (0.42s): Lower camera & eject fresh instant photo
+            // -----------------------------------------------------------------
+            ProceduralAudioManager.Instance?.PlayPhotoEject(0.72f);
+            float ejectDur = 0.42f;
+            float t = 0f;
+            while (t < ejectDur)
+            {
+                t += Time.deltaTime;
+                float s = SmoothStep01(t / ejectDur);
+                camPivot.localRotation = Quaternion.Slerp(_inspectStartCamRot, midDownRot, s);
+                yield return null;
+            }
+
+            // -----------------------------------------------------------------
+            // PHASE 2 (0.58s): Pull out photo & lift smoothly up to Daniel's eyes
+            // -----------------------------------------------------------------
+            _activeInspectRig.Root.SetActive(true);
+            ProceduralAudioManager.Instance?.PlayPaperRustle(0.58f, 1.12f);
+            _inspectTargetFov = inspectFov;
+
+            float liftDur = 0.58f;
+            t = 0f;
+            while (t < liftDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / liftDur);
+                float ease = SmoothStep01(u);
+                // Tiny subtle wrist overshoot arc on lift
+                float arcY = Mathf.Sin(u * Mathf.PI) * 0.010f;
+                Vector3 pos = Vector3.Lerp(startPos, holdStartPos, ease);
+                pos.y += arcY;
+                rigT.localPosition = pos;
+                rigT.localRotation = Quaternion.Slerp(startRot, holdStartRot, ease);
+                camPivot.localRotation = Quaternion.Slerp(midDownRot, inspectHeadRot, ease);
+
+                _activeInspectRig.SetFillIntensity(Mathf.Lerp(0f, inspectFillIntensity, ease));
+                _activeInspectRig.SetDevelopProgress(u * 0.22f, inspectPrintBrightness);
+
+                // Trigger clue right as the photo reaches eye height so the stinger & reaction line hit dramatically
+                if (!_inspectClueTriggered && u >= 0.72f && _inspectPendingClue != null)
+                {
+                    _inspectClueTriggered = true;
+                    _inspectPendingClue.OnPhotographed(snap);
+                }
+                yield return null;
+            }
+
+            if (!_inspectClueTriggered && _inspectPendingClue != null)
+            {
+                _inspectClueTriggered = true;
+                _inspectPendingClue.OnPhotographed(snap);
+            }
+
+            // -----------------------------------------------------------------
+            // PHASE 3 (2.45s): Photo develops & Daniel examines it closely
+            // -----------------------------------------------------------------
+            float holdDur = Mathf.Max(inspectMinSkipTime, inspectHoldDuration);
+            float madness = SanityDirector.Instance != null ? SanityDirector.Instance.Madness01 : 0f;
+            float tremorAmp = Mathf.Lerp(0.00055f, 0.00145f, Mathf.Clamp01(madness + 0.15f));
+            t = 0f;
+            while (t < holdDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / holdDur);
+                float ease = SmoothStep01(u);
+
+                // Develop from 22% -> 100% over the first ~1.05s of inspection
+                float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.05f));
+                _activeInspectRig.SetDevelopProgress(dev, inspectPrintBrightness);
+
+                // Subtle organic handheld lean-in, breathing sway & tense micro-tremor
+                float time = Time.time;
+                float swayX = Mathf.Sin(time * 1.45f) * 0.0018f + Mathf.Sin(time * 14.3f) * tremorAmp;
+                float swayY = Mathf.Cos(time * 1.95f) * 0.0015f + Mathf.Cos(time * 17.1f) * tremorAmp * 0.75f;
+                float swayRoll = Mathf.Sin(time * 1.25f) * 0.65f + Mathf.Sin(time * 11.7f) * (tremorAmp * 260f);
+
+                Vector3 pos = Vector3.Lerp(holdStartPos, holdEndPos, ease) + new Vector3(swayX, swayY, 0f);
+                Quaternion rot = Quaternion.Slerp(holdStartRot, holdEndRot, ease) * Quaternion.Euler(0f, 0f, swayRoll);
+                rigT.localPosition = pos;
+                rigT.localRotation = rot;
+
+                // Subtle head nod & tiny shift as he studies the developed image
+                float headPitch = lookPitch + Mathf.Sin(u * Mathf.PI) * 1.4f;
+                float headYaw = Mathf.Lerp(-0.6f, 0.8f, ease);
+                camPivot.localRotation = Quaternion.Euler(headPitch, headYaw, Mathf.Lerp(-1.6f, 0.8f, ease));
+
+                // Allow player to smoothly lower the photo early once it finishes developing
+                if (t >= inspectMinSkipTime && WasInspectSkipPressed())
+                    break;
+
+                yield return null;
+            }
+
+            // -----------------------------------------------------------------
+            // PHASE 4 (0.55s): Tuck photo down toward diary & return control
+            // -----------------------------------------------------------------
+            ProceduralAudioManager.Instance?.PlayPaperRustle(0.50f, 0.90f);
+            ProceduralAudioManager.Instance?.PlayNotebookWrite();
+            _inspectTargetFov = normalFov;
+
+            Vector3 leavePos = rigT.localPosition;
+            Quaternion leaveRot = rigT.localRotation;
+            Quaternion leaveHeadRot = camPivot.localRotation;
+            float tuckDur = 0.55f;
+            t = 0f;
+            while (t < tuckDur)
+            {
+                t += Time.deltaTime;
+                float s = SmoothStep01(t / tuckDur);
+                rigT.localPosition = Vector3.Lerp(leavePos, tuckPos, s);
+                rigT.localRotation = Quaternion.Slerp(leaveRot, tuckRot, s);
+                camPivot.localRotation = Quaternion.Slerp(leaveHeadRot, _inspectStartCamRot, s);
+                _activeInspectRig.SetFillIntensity(Mathf.Lerp(inspectFillIntensity, 0f, s));
+                yield return null;
+            }
+
+            // Clean up rig & runtime materials (snap stays owned by NotebookUI)
+            if (_activeInspectRig != null)
+            {
+                _activeInspectRig.Dispose();
+                _activeInspectRig = null;
+            }
+            camPivot.localRotation = _inspectStartCamRot;
+            _hasInspectStartCamRot = false;
+            _inspectCamPivot = null;
+            _inspectPendingClue = null;
+            _inspectPendingSnap = null;
+            _inspectClueTriggered = false;
+
+            IsInspectingPhoto = false;
+            if (_player != null)
+            {
+                _player.ControlsLocked = false;
+                PlayerController.LockCursor(true);
+            }
+        }
+
+        private static bool WasInspectSkipPressed()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                return true;
+            if (kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                return true;
+            return false;
+        }
+
+        private static float SmoothStep01(float x)
+        {
+            x = Mathf.Clamp01(x);
+            return x * x * (3f - 2f * x);
         }
     }
 }

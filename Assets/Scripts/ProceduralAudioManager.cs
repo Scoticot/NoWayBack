@@ -56,6 +56,7 @@ namespace NoWayBack
         private AudioClip _procCarDoorOpen;
         private AudioClip _procCarDoorSlam;
         private AudioClip _procPadlockRattle;
+        private AudioClip _procPhotoEject;
 
         private void Awake()
         {
@@ -268,6 +269,12 @@ namespace NoWayBack
             _sfxSource.PlayOneShot(_procPaperToss != null ? _procPaperToss : _procPage, volume);
         }
 
+        public void PlayPhotoEject(float volume = 0.72f)
+        {
+            _sfxSource.pitch = Random.Range(0.97f, 1.04f);
+            _sfxSource.PlayOneShot(_procPhotoEject != null ? _procPhotoEject : _procPage, volume);
+        }
+
         private void GenerateFallbacks()
         {
             _procFootstep = CreateNoiseClip("ProcFootstep", 0.09f, 120f, 0.7f);
@@ -287,6 +294,7 @@ namespace NoWayBack
             _procPaperRustle = CreatePaperCrinkleClip("ProcPaperRustle", 0.28f, 3, 0.55f, 901);
             _procPaperCrumple = CreatePaperCrinkleClip("ProcPaperCrumple", 0.52f, 9, 0.82f, 902);
             _procPaperToss = CreateNoiseClip("ProcPaperToss", 0.18f, 650f, 0.55f);
+            _procPhotoEject = CreatePhotoEjectClip("ProcPhotoEject", 0.42f);
             _procJumpscareScream = CreateJumpscareScreamClip("ProcJumpscareScream", 1.32f);
             _procGhostSighting = CreateGhostSightingClip("ProcGhostSighting", 0.85f);
             _procCarDoorOpen = CreateCarDoorOpenClip("ProcCarDoorOpen", 0.42f);
@@ -625,6 +633,44 @@ namespace NoWayBack
                 phase += 2f * Mathf.PI * hz / sr;
                 float env = Mathf.Sin(t * Mathf.PI);
                 data[i] = Mathf.Sin(phase) * env * 0.35f;
+            }
+            var clip = AudioClip.Create(name, samples, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip CreatePhotoEjectClip(string name, float duration)
+        {
+            int sr = 22050;
+            int samples = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            float[] data = new float[samples];
+            float smooth = 0f;
+            float phase = 0f;
+            var rng = new System.Random(1337);
+            for (int i = 0; i < samples; i++)
+            {
+                float tSec = (float)i / sr;
+                float u = (float)i / samples;
+                // Gentle vintage Polaroid motor/roller whir + soft glossy film slide
+                float motorEnv = Mathf.Clamp01(tSec / 0.035f) * Mathf.Clamp01((0.34f - tSec) / 0.06f);
+                float hz = Mathf.Lerp(155f, 205f, u) + 12f * Mathf.Sin(tSec * 95f);
+                phase += 2f * Mathf.PI * hz / sr;
+                float whir = (Mathf.Sin(phase) * 0.55f + Mathf.Sin(phase * 2.0f) * 0.25f) * motorEnv * 0.22f;
+
+                float raw = (float)(rng.NextDouble() * 2.0 - 1.0);
+                smooth = Mathf.Lerp(smooth, raw, 0.14f);
+                float slide = (raw - smooth * 0.6f) * motorEnv * 0.20f;
+
+                // Subtle latch snap right as the photo finishes sliding out
+                float clickDt = tSec - 0.355f;
+                float click = 0f;
+                if (clickDt >= 0f && clickDt < 0.028f)
+                {
+                    float cEnv = Mathf.Exp(-clickDt * 180f);
+                    click = (Mathf.Sin(clickDt * 2f * Mathf.PI * 1150f) * 0.5f + raw * 0.5f) * cEnv * 0.38f;
+                }
+
+                data[i] = Mathf.Clamp(whir + slide + click, -0.95f, 0.95f);
             }
             var clip = AudioClip.Create(name, samples, 1, sr, false);
             clip.SetData(data, 0);
