@@ -85,6 +85,8 @@ namespace NoWayBack
 
         private PlayerController _player;
         private Vector3[] _tabBaseLocalPos;
+        private Vector2 _photoDisplayMaxSize;
+        private bool _hasPhotoDisplayMaxSize;
 
         public bool HasMap => _hasMap;
         public bool HasCompass => _hasCompass;
@@ -502,6 +504,24 @@ namespace NoWayBack
                     if (photoDisplay != null)
                     {
                         photoDisplay.texture = p.Texture;
+                        if (p.Texture != null && p.Texture.width > 0 && p.Texture.height > 0)
+                        {
+                            var prt = photoDisplay.rectTransform;
+                            if (!_hasPhotoDisplayMaxSize)
+                            {
+                                _photoDisplayMaxSize = new Vector2(prt.sizeDelta.x, Mathf.Max(prt.sizeDelta.y, 205f));
+                                _hasPhotoDisplayMaxSize = true;
+                            }
+                            float aspect = (float)p.Texture.width / p.Texture.height;
+                            float w = _photoDisplayMaxSize.x;
+                            float h = w / aspect;
+                            if (h > _photoDisplayMaxSize.y)
+                            {
+                                h = _photoDisplayMaxSize.y;
+                                w = h * aspect;
+                            }
+                            prt.sizeDelta = new Vector2(w, h);
+                        }
                         photoDisplay.gameObject.SetActive(true);
                     }
                     if (tornOverlay != null) tornOverlay.SetActive(p.IsTorn);

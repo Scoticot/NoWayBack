@@ -26,6 +26,12 @@ namespace NoWayBack
         [SerializeField] private bool triggersCustomScreamer;
         [SerializeField] private bool suppressProximityHint;
 
+        [Header("Special Photo Effects")]
+        [SerializeField] private bool blurCapturedPhoto;
+        [SerializeField] private float blurStrength = 1.0f;
+        [SerializeField] private Texture2D anomalyRevealPhoto;
+        [SerializeField] private bool playHeartMonitorOnReveal;
+
         [Header("Proximity Interference (Flashlight Flicker)")]
         [SerializeField] private float markerRadius = 12f;
         [SerializeField] private string customProximityHint = "";
@@ -36,6 +42,10 @@ namespace NoWayBack
         public bool ShowAccidentGlitch => showAccidentGlitch;
         public bool TearsPhotoAndTriggersMadness => tearsPhotoAndTriggersMadness;
         public bool TriggersCustomScreamer => triggersCustomScreamer;
+        public bool BlurCapturedPhoto => blurCapturedPhoto;
+        public float BlurStrength => blurStrength;
+        public Texture2D AnomalyRevealPhoto => anomalyRevealPhoto;
+        public bool PlayHeartMonitorOnReveal => playHeartMonitorOnReveal;
 
         public event System.Action<Texture2D> OnPhotographedEvent;
 

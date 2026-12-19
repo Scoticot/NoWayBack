@@ -44055,6 +44055,13 @@ MonoBehaviour:
   eyeLocalPos: {x: 0, y: 0.005, z: 0.17}
   eyeLocalEuler: {x: 0, y: 180, z: 0}
   cameraFlashLight: {fileID: 736029014}
+  enablePhotoInspectCutscene: 1
+  polaroidBorderTexture: {fileID: 2800000, guid: d80bc7b3401c68e4484b9dfc559b59f9, type: 3}
+  inspectFov: 50
+  inspectHoldDuration: 2.45
+  inspectMinSkipTime: 1.25
+  inspectPrintBrightness: 0.62
+  inspectFillIntensity: 0.22
   viewfinderRoot: {fileID: 1718414815}
   flashOverlay: {fileID: 1609801866}
   glitchOverlayRoot: {fileID: 1871961628}
@@ -200411,7 +200418,13 @@ MonoBehaviour:
   requireExternalActivation: 0
   triggersCustomScreamer: 0
   suppressProximityHint: 0
+  blurCapturedPhoto: 0
+  blurStrength: 1
+  anomalyRevealPhoto: {fileID: 0}
+  playHeartMonitorOnReveal: 0
   markerRadius: 12
+  customProximityHint: 
+  photoStingerVolume: 0
 --- !u!4 &1099492707
 Transform:
   m_ObjectHideFlags: 0

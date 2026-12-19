@@ -33,6 +33,7 @@ namespace NoWayBack
 
         [Header("Photo Inspect Cutscene")]
         [SerializeField] private bool enablePhotoInspectCutscene = true;
+        [SerializeField] private Texture2D polaroidBorderTexture;
         [SerializeField] private float inspectFov = 50f;
         [SerializeField] private float inspectHoldDuration = 2.45f;
         [SerializeField] private float inspectMinSkipTime = 1.25f;
@@ -67,6 +68,7 @@ namespace NoWayBack
         private bool _hasInspectStartCamRot;
         private PhotoClueTarget _inspectPendingClue;
         private Texture2D _inspectPendingSnap;
+        private Texture2D _inspectTempBaseTex;
         private bool _inspectClueTriggered;
         private float _inspectTargetFov;
 
@@ -152,6 +154,11 @@ namespace NoWayBack
             {
                 _activeInspectRig.Dispose();
                 _activeInspectRig = null;
+            }
+            if (_inspectTempBaseTex != null)
+            {
+                Destroy(_inspectTempBaseTex);
+                _inspectTempBaseTex = null;
             }
 
             if (flushPendingClue && _inspectPendingClue != null && !_inspectClueTriggered && _inspectPendingSnap != null)
@@ -425,21 +432,46 @@ namespace NoWayBack
                 glitchOverlayRoot.SetActive(false);
             }
 
+            // Apply special per-clue photo effects (blurry cursed photo or anomalous reveal swap)
+            Texture2D revealOverride = clue.AnomalyRevealPhoto;
+            Texture2D savedPhoto = snap;
+            Texture2D rigBasePhoto = snap;
+            Texture2D tempBaseToDispose = null;
+
+            if (revealOverride != null)
+            {
+                // First develop as a blurry eerie glimpse of what Daniel aimed at, then morph into the anomaly!
+                tempBaseToDispose = PolaroidPhotoRig.CreateBlurredPolaroidSnapshot(snap, 0.60f);
+                Destroy(snap);
+                rigBasePhoto = tempBaseToDispose;
+                savedPhoto = revealOverride;
+            }
+            else if (clue.BlurCapturedPhoto)
+            {
+                Texture2D blurred = PolaroidPhotoRig.CreateBlurredPolaroidSnapshot(snap, clue.BlurStrength);
+                Destroy(snap);
+                rigBasePhoto = blurred;
+                savedPhoto = blurred;
+            }
+
             bool playInspect = enablePhotoInspectCutscene && _cam != null;
 
             if (playInspect)
             {
-                yield return PlayPhotoInspectCutscene(clue, snap);
+                yield return PlayPhotoInspectCutscene(clue, rigBasePhoto, savedPhoto, revealOverride, tempBaseToDispose);
                 _isCapturing = false;
                 _activeCaptureCoroutine = null;
                 yield break;
             }
 
+            if (tempBaseToDispose != null)
+                Destroy(tempBaseToDispose);
+
             if (IsCameraRaised && viewfinderRoot != null)
                 viewfinderRoot.SetActive(true);
 
             // Process clue outcome
-            clue.OnPhotographed(snap);
+            clue.OnPhotographed(savedPhoto);
             ProceduralAudioManager.Instance?.PlayNotebookWrite();
 
             if (clue.TearsPhotoAndTriggersMadness)
@@ -451,7 +483,12 @@ namespace NoWayBack
             _activeCaptureCoroutine = null;
         }
 
-        private IEnumerator PlayPhotoInspectCutscene(PhotoClueTarget clue, Texture2D snap)
+        private IEnumerator PlayPhotoInspectCutscene(
+            PhotoClueTarget clue,
+            Texture2D rigBasePhoto,
+            Texture2D savedPhoto,
+            Texture2D anomalyRevealPhoto,
+            Texture2D tempBaseToDispose)
         {
             Transform camPivot = (_player != null && _player.CameraPivot != null)
                 ? _player.CameraPivot
@@ -461,7 +498,8 @@ namespace NoWayBack
             _inspectStartCamRot = camPivot.localRotation;
             _hasInspectStartCamRot = true;
             _inspectPendingClue = clue;
-            _inspectPendingSnap = snap;
+            _inspectPendingSnap = savedPhoto;
+            _inspectTempBaseTex = tempBaseToDispose;
             _inspectClueTriggered = false;
             _inspectTargetFov = _cam != null ? _cam.fieldOfView : normalFov;
 
@@ -478,19 +516,20 @@ namespace NoWayBack
             Quaternion midDownRot = Quaternion.Euler(Mathf.Lerp(startPitch, lookPitch, 0.50f), 0f, -0.7f);
             Quaternion inspectHeadRot = Quaternion.Euler(lookPitch, 0f, -1.6f);
 
-            // Build 3D curved instant Polaroid card parented to the player's camera
-            _activeInspectRig = new PolaroidPhotoRig(camPivot, snap);
+            // Build 3D curved vintage square Polaroid card parented to the player's camera
+            _activeInspectRig = new PolaroidPhotoRig(camPivot, rigBasePhoto, polaroidBorderTexture, anomalyRevealPhoto);
             _activeInspectRig.SetDevelopProgress(0f, inspectPrintBrightness);
+            _activeInspectRig.SetAnomalyRevealProgress(0f, inspectPrintBrightness * 0.88f);
             _activeInspectRig.SetFillIntensity(0f);
 
             Transform rigT = _activeInspectRig.Root.transform;
-            Vector3 startPos = new Vector3(0.048f, -0.235f, 0.285f);
+            Vector3 startPos = new Vector3(0.052f, -0.255f, 0.305f);
             Quaternion startRot = Quaternion.Euler(36f, -14f, -16f);
-            Vector3 holdStartPos = new Vector3(0.005f, 0.020f, 0.252f);
+            Vector3 holdStartPos = new Vector3(0.005f, 0.022f, 0.278f);
             Quaternion holdStartRot = Quaternion.Euler(-4.5f, 6.0f, 3.2f);
-            Vector3 holdEndPos = new Vector3(-0.005f, 0.017f, 0.232f);
+            Vector3 holdEndPos = new Vector3(-0.005f, 0.019f, 0.256f);
             Quaternion holdEndRot = Quaternion.Euler(-2.8f, -4.5f, -2.4f);
-            Vector3 tuckPos = new Vector3(-0.175f, -0.235f, 0.260f);
+            Vector3 tuckPos = new Vector3(-0.185f, -0.255f, 0.280f);
             Quaternion tuckRot = Quaternion.Euler(24f, -18f, 22f);
 
             rigT.localPosition = startPos;
@@ -513,6 +552,7 @@ namespace NoWayBack
 
             bool isScreamerClue = clue != null && clue.TriggersCustomScreamer;
             bool isTearClue = clue != null && clue.TearsPhotoAndTriggersMadness;
+            bool hasAnomalyReveal = anomalyRevealPhoto != null;
             bool deferClueUntilAfterInspect = isScreamerClue || isTearClue;
 
             // -----------------------------------------------------------------
@@ -529,7 +569,6 @@ namespace NoWayBack
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / liftDur);
                 float ease = SmoothStep01(u);
-                // Tiny subtle wrist overshoot arc on lift
                 float arcY = Mathf.Sin(u * Mathf.PI) * 0.010f;
                 Vector3 pos = Vector3.Lerp(startPos, holdStartPos, ease);
                 pos.y += arcY;
@@ -540,32 +579,35 @@ namespace NoWayBack
                 _activeInspectRig.SetFillIntensity(Mathf.Lerp(0f, inspectFillIntensity, ease));
                 _activeInspectRig.SetDevelopProgress(u * 0.22f, inspectPrintBrightness);
 
-                // For normal clues, trigger outcome as photo reaches eye height so stinger & reaction line hit dramatically.
-                // For screamer / madness clues, let Daniel watch the photo develop first before erupting!
-                if (!deferClueUntilAfterInspect && !_inspectClueTriggered && u >= 0.72f && _inspectPendingClue != null)
+                // For normal clues (without delayed anomaly morph), trigger stinger & subtitle as photo reaches eye height.
+                if (!deferClueUntilAfterInspect && !hasAnomalyReveal && !_inspectClueTriggered && u >= 0.72f && _inspectPendingClue != null)
                 {
                     _inspectClueTriggered = true;
-                    _inspectPendingClue.OnPhotographed(snap);
+                    _inspectPendingClue.OnPhotographed(savedPhoto);
                 }
                 yield return null;
             }
 
-            if (!deferClueUntilAfterInspect && !_inspectClueTriggered && _inspectPendingClue != null)
+            if (!deferClueUntilAfterInspect && !hasAnomalyReveal && !_inspectClueTriggered && _inspectPendingClue != null)
             {
                 _inspectClueTriggered = true;
-                _inspectPendingClue.OnPhotographed(snap);
+                _inspectPendingClue.OnPhotographed(savedPhoto);
             }
 
             // -----------------------------------------------------------------
-            // PHASE 3: Photo develops & Daniel examines it closely
+            // PHASE 3: Photo develops (& optionally morphs into anomaly reveal)
             // -----------------------------------------------------------------
             float holdDur = isScreamerClue
                 ? Mathf.Max(1.65f, inspectHoldDuration * 0.72f)
-                : Mathf.Max(inspectMinSkipTime, inspectHoldDuration);
+                : (hasAnomalyReveal ? Mathf.Max(3.55f, inspectHoldDuration + 1.10f) : Mathf.Max(inspectMinSkipTime, inspectHoldDuration));
+            float minSkip = hasAnomalyReveal ? 2.35f : inspectMinSkipTime;
             float madness = SanityDirector.Instance != null ? SanityDirector.Instance.Madness01 : 0f;
-            float tremorAmp = isScreamerClue
+            float baseTremor = isScreamerClue
                 ? 0.00175f
                 : Mathf.Lerp(0.00055f, 0.00145f, Mathf.Clamp01(madness + (isTearClue ? 0.55f : 0.15f)));
+            bool heartBeepPlayed = false;
+            float revealBright = inspectPrintBrightness * 0.88f;
+
             t = 0f;
             while (t < holdDur)
             {
@@ -573,9 +615,40 @@ namespace NoWayBack
                 float u = Mathf.Clamp01(t / holdDur);
                 float ease = SmoothStep01(u);
 
-                // Develop from 22% -> 100% over the first ~1.05s of inspection
-                float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.05f));
-                _activeInspectRig.SetDevelopProgress(dev, inspectPrintBrightness);
+                float tremorAmp = baseTremor;
+                if (hasAnomalyReveal)
+                {
+                    // First 0.95s: blurry real shot emerges out of dark film (like reference 1)
+                    // 0.95s -> 1.95s: eerie morph/reveal into the ambulance stretcher POV (like reference 2 & 3)!
+                    float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.40f));
+                    _activeInspectRig.SetDevelopProgress(dev, inspectPrintBrightness);
+
+                    float morphT = Mathf.Clamp01((t - 0.95f) / 1.00f);
+                    float flicker = (morphT > 0.02f && morphT < 0.35f)
+                        ? Mathf.Sin(t * 42f) * 0.06f * (1f - morphT / 0.35f)
+                        : 0f;
+                    _activeInspectRig.SetAnomalyRevealProgress(Mathf.Clamp01(morphT + flicker), revealBright);
+
+                    if (morphT > 0.01f)
+                        tremorAmp = Mathf.Lerp(baseTremor, 0.00155f, Mathf.Clamp01(morphT * 1.4f));
+
+                    if (!heartBeepPlayed && t >= 0.96f)
+                    {
+                        heartBeepPlayed = true;
+                        if (clue != null && clue.PlayHeartMonitorOnReveal)
+                            ProceduralAudioManager.Instance?.PlayHeartMonitor();
+                    }
+                    if (!deferClueUntilAfterInspect && !_inspectClueTriggered && t >= 1.25f && _inspectPendingClue != null)
+                    {
+                        _inspectClueTriggered = true;
+                        _inspectPendingClue.OnPhotographed(savedPhoto);
+                    }
+                }
+                else
+                {
+                    float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.05f));
+                    _activeInspectRig.SetDevelopProgress(dev, inspectPrintBrightness);
+                }
 
                 // Subtle organic handheld lean-in, breathing sway & tense micro-tremor
                 float time = Time.time;
@@ -588,16 +661,20 @@ namespace NoWayBack
                 rigT.localPosition = pos;
                 rigT.localRotation = rot;
 
-                // Subtle head nod & tiny shift as he studies the developed image
                 float headPitch = lookPitch + Mathf.Sin(u * Mathf.PI) * 1.4f;
                 float headYaw = Mathf.Lerp(-0.6f, 0.8f, ease);
                 camPivot.localRotation = Quaternion.Euler(headPitch, headYaw, Mathf.Lerp(-1.6f, 0.8f, ease));
 
-                // Allow player to smoothly lower the photo early once it finishes developing (except screamer buildup)
-                if (!isScreamerClue && t >= inspectMinSkipTime && WasInspectSkipPressed())
+                if (!isScreamerClue && t >= minSkip && WasInspectSkipPressed())
                     break;
 
                 yield return null;
+            }
+
+            if (!deferClueUntilAfterInspect && !_inspectClueTriggered && _inspectPendingClue != null)
+            {
+                _inspectClueTriggered = true;
+                _inspectPendingClue.OnPhotographed(savedPhoto);
             }
 
             // -----------------------------------------------------------------
@@ -624,11 +701,16 @@ namespace NoWayBack
                 yield return null;
             }
 
-            // Clean up rig & runtime materials (snap stays owned by NotebookUI)
+            // Clean up rig, runtime materials & temporary blurry morph base (savedPhoto stays owned by NotebookUI)
             if (_activeInspectRig != null)
             {
                 _activeInspectRig.Dispose();
                 _activeInspectRig = null;
+            }
+            if (_inspectTempBaseTex != null)
+            {
+                Destroy(_inspectTempBaseTex);
+                _inspectTempBaseTex = null;
             }
             camPivot.localRotation = _inspectStartCamRot;
             if (isScreamerClue && _cam != null && !ExternalFovOverride)
@@ -649,8 +731,6 @@ namespace NoWayBack
             _isCapturing = false;
             _activeCaptureCoroutine = null;
 
-            // Unlock right before deferred event so a screamer listener re-locks synchronously on the same frame
-            // (0-frame unlock gap), while preventing a soft-lock if no screamer listener is attached.
             if (_player != null)
             {
                 _player.ControlsLocked = false;
@@ -658,7 +738,7 @@ namespace NoWayBack
             }
 
             if (shouldFireDeferred)
-                pendingClue.OnPhotographed(snap);
+                pendingClue.OnPhotographed(savedPhoto);
         }
 
         private static bool WasInspectSkipPressed()

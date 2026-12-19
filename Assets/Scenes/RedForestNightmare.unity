@@ -11815,6 +11815,13 @@ MonoBehaviour:
   eyeLocalPos: {x: 0, y: 0.005, z: 0.17}
   eyeLocalEuler: {x: 0, y: 180, z: 0}
   cameraFlashLight: {fileID: 930330803}
+  enablePhotoInspectCutscene: 1
+  polaroidBorderTexture: {fileID: 2800000, guid: d80bc7b3401c68e4484b9dfc559b59f9, type: 3}
+  inspectFov: 50
+  inspectHoldDuration: 2.45
+  inspectMinSkipTime: 1.25
+  inspectPrintBrightness: 0.62
+  inspectFillIntensity: 0.22
   viewfinderRoot: {fileID: 2103264750}
   flashOverlay: {fileID: 464856583}
   glitchOverlayRoot: {fileID: 1976515257}
@@ -29430,6 +29437,8 @@ MonoBehaviour:
   cluePingClip: {fileID: 0}
   heartMonitorClip: {fileID: 0}
   horrorStingerClip: {fileID: 0}
+  jumpscareScreamClip: {fileID: 0}
+  ghostSightingClip: {fileID: 0}
 --- !u!4 &1609219616
 Transform:
   m_ObjectHideFlags: 0
