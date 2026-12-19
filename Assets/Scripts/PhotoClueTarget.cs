@@ -31,6 +31,9 @@ namespace NoWayBack
         [SerializeField] private float blurStrength = 1.0f;
         [SerializeField] private Texture2D anomalyRevealPhoto;
         [SerializeField] private bool playHeartMonitorOnReveal;
+        [SerializeField] private bool revertAnomalyToRealPhoto;
+        [SerializeField] private float anomalyHoldSeconds = 2.15f;
+        [TextArea] [SerializeField] private string subtitleOnAnomalyRevert = "";
 
         [Header("Proximity Interference (Flashlight Flicker)")]
         [SerializeField] private float markerRadius = 12f;
@@ -46,6 +49,9 @@ namespace NoWayBack
         public float BlurStrength => blurStrength;
         public Texture2D AnomalyRevealPhoto => anomalyRevealPhoto;
         public bool PlayHeartMonitorOnReveal => playHeartMonitorOnReveal;
+        public bool RevertAnomalyToRealPhoto => revertAnomalyToRealPhoto;
+        public float AnomalyHoldSeconds => anomalyHoldSeconds;
+        public string SubtitleOnAnomalyRevert => subtitleOnAnomalyRevert;
 
         public event System.Action<Texture2D> OnPhotographedEvent;
 

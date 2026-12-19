@@ -172,6 +172,18 @@ namespace NoWayBack
         }
 
         /// <summary>
+        /// Swaps the underlying base print texture cleanly (e.g. swapping blurry placeholder for the
+        /// crisp real snapshot while an opaque anomaly overlay covers it, right before fading back!).
+        /// </summary>
+        public void SetBasePhotoTexture(Texture2D newPhoto)
+        {
+            if (_photoMat == null || newPhoto == null) return;
+            newPhoto.wrapMode = TextureWrapMode.Clamp;
+            newPhoto.filterMode = FilterMode.Bilinear;
+            _photoMat.SetTexture("_BaseMap", newPhoto);
+        }
+
+        /// <summary>
         /// Crossfades the anomalous reveal print (e.g. ambulance POV) cleanly over the base snapshot (0 -> 1).
         /// </summary>
         public void SetAnomalyRevealProgress(float reveal01, float targetBrightness = 0.56f)

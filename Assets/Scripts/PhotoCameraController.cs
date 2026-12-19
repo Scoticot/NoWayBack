@@ -432,19 +432,30 @@ namespace NoWayBack
                 glitchOverlayRoot.SetActive(false);
             }
 
-            // Apply special per-clue photo effects (blurry cursed photo or anomalous reveal swap)
+            // Apply special per-clue photo effects (blurry cursed photo or anomalous reveal swap/revert)
             Texture2D revealOverride = clue.AnomalyRevealPhoto;
+            bool revertToReal = revealOverride != null && clue.RevertAnomalyToRealPhoto;
             Texture2D savedPhoto = snap;
             Texture2D rigBasePhoto = snap;
+            Texture2D revertSharpPhoto = null;
             Texture2D tempBaseToDispose = null;
 
             if (revealOverride != null)
             {
                 // First develop as a blurry eerie glimpse of what Daniel aimed at, then morph into the anomaly!
                 tempBaseToDispose = PolaroidPhotoRig.CreateBlurredPolaroidSnapshot(snap, 0.60f);
-                Destroy(snap);
                 rigBasePhoto = tempBaseToDispose;
-                savedPhoto = revealOverride;
+                if (revertToReal)
+                {
+                    // Keep the real sharp snapshot so the ambulance reverts right back into the real totem!
+                    revertSharpPhoto = snap;
+                    savedPhoto = snap;
+                }
+                else
+                {
+                    Destroy(snap);
+                    savedPhoto = revealOverride;
+                }
             }
             else if (clue.BlurCapturedPhoto)
             {
@@ -458,7 +469,7 @@ namespace NoWayBack
 
             if (playInspect)
             {
-                yield return PlayPhotoInspectCutscene(clue, rigBasePhoto, savedPhoto, revealOverride, tempBaseToDispose);
+                yield return PlayPhotoInspectCutscene(clue, rigBasePhoto, savedPhoto, revealOverride, revertSharpPhoto, tempBaseToDispose);
                 _isCapturing = false;
                 _activeCaptureCoroutine = null;
                 yield break;
@@ -488,6 +499,7 @@ namespace NoWayBack
             Texture2D rigBasePhoto,
             Texture2D savedPhoto,
             Texture2D anomalyRevealPhoto,
+            Texture2D revertSharpPhoto,
             Texture2D tempBaseToDispose)
         {
             Transform camPivot = (_player != null && _player.CameraPivot != null)
@@ -595,17 +607,30 @@ namespace NoWayBack
             }
 
             // -----------------------------------------------------------------
-            // PHASE 3: Photo develops (& optionally morphs into anomaly reveal)
+            // PHASE 3: Photo develops (& optionally morphs into anomaly & reverts!)
             // -----------------------------------------------------------------
+            bool willRevertToReal = hasAnomalyReveal && revertSharpPhoto != null;
+            float anomalyHold = clue != null ? Mathf.Clamp(clue.AnomalyHoldSeconds, 1.2f, 4.5f) : 2.15f;
+            float revertStartT = 1.90f + anomalyHold;   // ~4.05s: ambulance finishes holding -> flickers back to real totem!
+            float revertDur = 0.80f;                    // ~4.05s -> 4.85s: fades back to sharp real photo
+            float postRevertHold = 1.65f;               // ~4.85s -> 6.50s: Daniel stares at normal totem in disbelief
+
             float holdDur = isScreamerClue
                 ? Mathf.Max(1.65f, inspectHoldDuration * 0.72f)
-                : (hasAnomalyReveal ? Mathf.Max(3.55f, inspectHoldDuration + 1.10f) : Mathf.Max(inspectMinSkipTime, inspectHoldDuration));
-            float minSkip = hasAnomalyReveal ? 2.35f : inspectMinSkipTime;
+                : (willRevertToReal
+                    ? (revertStartT + revertDur + postRevertHold)
+                    : (hasAnomalyReveal ? Mathf.Max(3.55f, inspectHoldDuration + 1.10f) : Mathf.Max(inspectMinSkipTime, inspectHoldDuration)));
+            float minSkip = willRevertToReal
+                ? (revertStartT + revertDur + 0.45f)
+                : (hasAnomalyReveal ? 2.35f : inspectMinSkipTime);
+
             float madness = SanityDirector.Instance != null ? SanityDirector.Instance.Madness01 : 0f;
             float baseTremor = isScreamerClue
                 ? 0.00175f
                 : Mathf.Lerp(0.00055f, 0.00145f, Mathf.Clamp01(madness + (isTearClue ? 0.55f : 0.15f)));
             bool heartBeepPlayed = false;
+            bool baseSwappedToSharp = false;
+            bool revertReactionTriggered = false;
             float revealBright = inspectPrintBrightness * 0.88f;
 
             t = 0f;
@@ -618,27 +643,65 @@ namespace NoWayBack
                 float tremorAmp = baseTremor;
                 if (hasAnomalyReveal)
                 {
-                    // First 0.95s: blurry real shot emerges out of dark film (like reference 1)
-                    // 0.95s -> 1.95s: eerie morph/reveal into the ambulance stretcher POV (like reference 2 & 3)!
-                    float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.40f));
+                    // First 0.90s: blurry real shot emerges out of dark film (like reference 1)
+                    // 0.90s -> 1.85s: eerie morph/reveal into the ambulance stretcher POV (like reference 2 & 3)!
+                    float dev = Mathf.Lerp(0.22f, 1.0f, Mathf.Clamp01(t / 1.35f));
                     _activeInspectRig.SetDevelopProgress(dev, inspectPrintBrightness);
 
-                    float morphT = Mathf.Clamp01((t - 0.95f) / 1.00f);
-                    float flicker = (morphT > 0.02f && morphT < 0.35f)
-                        ? Mathf.Sin(t * 42f) * 0.06f * (1f - morphT / 0.35f)
-                        : 0f;
-                    _activeInspectRig.SetAnomalyRevealProgress(Mathf.Clamp01(morphT + flicker), revealBright);
+                    float morphIn = Mathf.Clamp01((t - 0.90f) / 0.95f);
+                    float revealAlpha = morphIn;
 
-                    if (morphT > 0.01f)
-                        tremorAmp = Mathf.Lerp(baseTremor, 0.00155f, Mathf.Clamp01(morphT * 1.4f));
+                    // Subtle uneasy flicker right as the anomaly begins emerging
+                    if (morphIn > 0.02f && morphIn < 0.35f)
+                        revealAlpha += Mathf.Sin(t * 42f) * 0.06f * (1f - morphIn / 0.35f);
 
-                    if (!heartBeepPlayed && t >= 0.96f)
+                    if (willRevertToReal)
+                    {
+                        // Silently swap base photo from blurry -> sharp live totem while ambulance is 100% opaque!
+                        if (!baseSwappedToSharp && morphIn >= 0.99f)
+                        {
+                            baseSwappedToSharp = true;
+                            _activeInspectRig.SetBasePhotoTexture(revertSharpPhoto);
+                        }
+
+                        // After a couple seconds of staring at the ambulance, flicker & revert back to real totem!
+                        if (t >= revertStartT)
+                        {
+                            float revU = Mathf.Clamp01((t - revertStartT) / revertDur);
+                            float revFlicker = revU < 0.45f
+                                ? Mathf.Sin(t * 48f) * 0.14f * (1f - revU / 0.45f)
+                                : 0f;
+                            revealAlpha = Mathf.Clamp01((1f - revU) + revFlicker);
+                            tremorAmp = Mathf.Lerp(0.00175f, 0.00115f, revU);
+
+                            if (!revertReactionTriggered)
+                            {
+                                revertReactionTriggered = true;
+                                ProceduralAudioManager.Instance?.PlayGhostSightingCue(0.45f);
+                                string revSub = clue != null ? clue.SubtitleOnAnomalyRevert : "";
+                                if (!string.IsNullOrEmpty(revSub))
+                                    SubtitleUI.Instance?.Show(revSub, 4.8f);
+                            }
+                        }
+                        else if (morphIn > 0.01f)
+                        {
+                            tremorAmp = Mathf.Lerp(baseTremor, 0.00155f, Mathf.Clamp01(morphIn * 1.4f));
+                        }
+                    }
+                    else if (morphIn > 0.01f)
+                    {
+                        tremorAmp = Mathf.Lerp(baseTremor, 0.00155f, Mathf.Clamp01(morphIn * 1.4f));
+                    }
+
+                    _activeInspectRig.SetAnomalyRevealProgress(Mathf.Clamp01(revealAlpha), revealBright);
+
+                    if (!heartBeepPlayed && t >= 0.92f)
                     {
                         heartBeepPlayed = true;
                         if (clue != null && clue.PlayHeartMonitorOnReveal)
                             ProceduralAudioManager.Instance?.PlayHeartMonitor();
                     }
-                    if (!deferClueUntilAfterInspect && !_inspectClueTriggered && t >= 1.25f && _inspectPendingClue != null)
+                    if (!deferClueUntilAfterInspect && !_inspectClueTriggered && t >= 1.20f && _inspectPendingClue != null)
                     {
                         _inspectClueTriggered = true;
                         _inspectPendingClue.OnPhotographed(savedPhoto);
